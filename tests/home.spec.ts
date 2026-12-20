@@ -274,6 +274,8 @@ test('profile, skills and projects link to the searchable article catalog', asyn
 test('the 3D article catalog opens from the street and links to company projects', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
+  // The profile takes focus once its keyboard listener is attached.
+  await expect(page.locator('#status')).toBeFocused();
   await page.keyboard.press('Escape');
   const entrance = page.getByRole('button', { name: /閱讀文章/ });
   await expect(entrance).toBeInViewport();
@@ -522,6 +524,7 @@ test('status is open on arrival and can be collapsed and reopened', async ({ pag
   await expect(page.getByText('HP', { exact: true })).toBeVisible();
   await expect(page.getByText('MP', { exact: true })).toBeVisible();
   await expect(page.locator('main')).toHaveClass('expanded');
+  await expect(page.locator('#status')).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(page.locator('#status')).toBeHidden();
   await expect(page.getByRole('link', { name: '預覽履歷' })).toHaveAttribute(
