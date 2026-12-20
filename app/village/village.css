@@ -1,0 +1,1113 @@
+@import '@fontsource/nunito-sans/latin-800.css';
+@import '@fontsource/fraunces/latin-700.css';
+
+#village {
+  --sans: 'Nunito Sans', 'Microsoft JhengHei', sans-serif;
+  --display: Fraunces, Georgia, serif;
+  --paper: url('/assets/parchment.svg'), radial-gradient(ellipse at 46% 39%, #fff4d9 12%, #fbecc9 65%, #edce98 115%);
+  --wood: url('/assets/wood-grain.svg'), linear-gradient(#975134, #713d27 56%, #602f21);
+  --plank: 0 2px 0 #3e2118, 0 5px 10px #32172755, inset 0 0 0 1px #dfa762, inset 0 0 0 3px #884828;
+  --plank-hover: var(--plank), 0 0 0 2px #ffdf97, inset 0 0 0 3em #ffd66a24;
+  --edge: #492518;
+  position: relative;
+  isolation: isolate;
+  min-height: 100svh;
+  background: #667d79;
+  display: flex;
+  align-items: center;
+  padding: 8vh 4%;
+  font:
+    16px/1.6 'Microsoft JhengHei',
+    system-ui,
+    sans-serif;
+  color: var(--ink);
+}
+#village * {
+  box-sizing: border-box;
+}
+.lucide {
+  flex: none;
+  stroke-width: 1.8;
+}
+.pixel-icon {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  flex: none;
+  vertical-align: middle;
+  overflow: hidden;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pixel-icon.animated use {
+    animation: pixel-strip 1.6s steps(8, end) infinite;
+  }
+}
+@keyframes pixel-strip {
+  to { transform: translateX(-128px); }
+}
+.status-title > svg {
+  width: 26px;
+  height: 26px;
+}
+#village :is(h1, h2, h3, p, dl, dd) {
+  margin: 0;
+}
+#village a {
+  text-decoration: none;
+}
+#village button {
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  padding: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #village :is(button, .sign, .preview, .profile-actions a, .room-link, .sources a, .editor-link) {
+    transition: box-shadow 140ms ease-out, background-color 140ms ease-out, border-color 140ms ease-out, color 140ms ease-out;
+  }
+}
+#village :focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 6px;
+}
+.stage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: -2;
+}
+#village:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(0deg, #42272159, transparent 24%);
+  backdrop-filter: blur(3px);
+  mask-image: linear-gradient(black, transparent 21%, transparent 80%, black);
+}
+
+.paper header {
+  display: flex;
+  align-items: center;
+  gap: 5%;
+}
+.paper h1 {
+  font: 700 clamp(31px, 2.75vw, 50px)/1.14 var(--display);
+  letter-spacing: -0.035em;
+  color: var(--ink);
+}
+.paper strong,
+.email {
+  font: 600 clamp(13px, min(1.05vw, 2.1vh), 19px)/1.5 'Segoe UI', sans-serif;
+  color: var(--primary);
+  display: block;
+}
+.credential {
+  display: flex;
+  align-items: center;
+}
+.contact {
+  margin-top: 0.45em;
+}
+.contact .email {
+  font-size: 1.03em;
+  padding-block: 0.24em;
+}
+#village .email:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+#village .snapshot {
+  flex: none;
+  width: 26%;
+  background: #fff2d6;
+  border: 3px solid #744029;
+  border-radius: 5px;
+  box-shadow: 0 0 0 1px #432317, 0 0 0 3px #d8a268, 0 0 0 4px #78492e, 0 4px 6px #47261d45;
+  overflow: hidden;
+  max-width: 16vh;
+}
+.snapshot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 42/49;
+  object-fit: cover;
+  mix-blend-mode: multiply;
+}
+#village .paper p {
+  margin: 0.65em 0;
+  line-height: 1.8;
+}
+.credential {
+  font-size: 0.95em;
+  font-weight: bold;
+  color: var(--copy);
+}
+.stat-label {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 0.6em;
+  font-weight: 700;
+  color: var(--muted);
+}
+.stat-label svg {
+  width: 2.08em;
+  height: 2.08em;
+  padding: 0.2em;
+  background: #e9c68e;
+  border: 1px solid #895532;
+  border-radius: 3px;
+  box-shadow: inset 0 2px #ac744533, 0 1px #fff4d6;
+}
+.credential {
+  gap: 0.85em;
+}
+.credential b {
+  margin: 0 3px;
+}
+.job {
+  margin-bottom: 0.45em;
+}
+.tenure {
+  margin-left: auto;
+  white-space: nowrap;
+  padding: 1px 0.65em;
+  color: var(--green);
+  border-radius: 5px;
+  background: #527e481f;
+  border: 1px solid #40724f45;
+}
+.profile-heading {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.8em;
+  padding-block: 0.9em 0.6em;
+}
+.skills .profile-heading {
+  padding-top: 0.15em;
+}
+.profile-heading h2 {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 0.8em;
+  font-size: 1.04em;
+  letter-spacing: 0.06em;
+  color: var(--primary-dark);
+}
+.profile-heading h2::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background-color: var(--rule);
+}
+.skills dl > div {
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  font-size: 0.96em;
+  line-height: 1.92;
+}
+.skills dl > div + div {
+  margin-top: 0.32em;
+}
+.skills dt {
+  width: 6.85em;
+}
+.skills dd {
+  font-family: 'Segoe UI', sans-serif;
+  font-weight: 600;
+  color: var(--ink);
+}
+.street[aria-hidden='true'] {
+  visibility: hidden;
+}
+.street {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.shop {
+  position: absolute;
+  top: 80%;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+}
+.school {
+  left: 31.6%;
+}
+.weapons {
+  left: 53%;
+}
+.hall {
+  left: 72.2%;
+}
+.gate {
+  left: 90%;
+}
+.sign,
+#village .preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55em;
+  white-space: nowrap;
+  font-size: clamp(15px, 1.18vw, 21px);
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--paper);
+  border-radius: 8px;
+  border: 2px solid var(--edge);
+  box-shadow: var(--plank);
+  padding: 0.73em 1.19em;
+}
+.sign svg {
+  font-size: inherit;
+  width: 1.55em;
+  height: 1.55em;
+  color: var(--muted);
+}
+.sign small {
+  display: block;
+  font: 800 10px/1.6 var(--sans);
+  color: var(--muted);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  text-align: center;
+}
+.school small {
+  font-size: 11px;
+}
+.gate .sign {
+  color: #fff5d7;
+  background: var(--primary);
+}
+.gate .sign :is(svg, small) {
+  color: inherit;
+}
+#village .preview {
+  position: absolute;
+  top: calc(100% + 12px);
+  left: 50%;
+  translate: -50% 0;
+  font-size: 14px;
+  border: none;
+  padding: 6px 15px;
+  color: var(--primary-dark);
+  background: var(--primary-light);
+}
+.preview svg {
+  width: 1.35em;
+  height: 1.35em;
+}
+/* Keep the texture and hit area fixed, including at the button edges. */
+.sign:hover,
+#village .preview:hover,
+.profile-actions a:is(:hover, :focus-visible) {
+  box-shadow: var(--plank-hover);
+}
+.sign:active,
+#village .preview:active,
+.profile-actions a:active {
+  box-shadow: var(--plank), inset 0 0 0 3em #51260626;
+}
+/* Keep keyboard focus inside the wooden frame when returning to the street. */
+#village :is(.shop, .sign, .preview):focus-visible {
+  outline: none;
+}
+#village .shop:focus-visible .sign,
+#village :is(.sign, .preview):focus-visible {
+  box-shadow: var(--plank), inset 0 0 0 5px #ffcd74, inset 0 0 0 6px #995632;
+}
+@media (max-width: 1100px) {
+  .paper {
+    font-size: 13px;
+    padding: 16px;
+  }
+  .skills dl > div {
+    gap: 0.55em;
+  }
+  .sign {
+    padding: 10px 13px;
+  }
+  .paper h1 {
+    font-size: 26px;
+  }
+}
+@media (min-aspect-ratio: 2/1) {
+  .paper {
+    font-size: clamp(13px, 1.88vh, 18px);
+  }
+  #village .snapshot {
+    width: 20%;
+  }
+  .paper h1 {
+    font-size: 4.1vh;
+  }
+}
+@media (max-width: 850px), (max-aspect-ratio: 6/5) {
+  #village {
+    padding: 0;
+  }
+  .school {
+    left: 12.5%;
+  }
+  .weapons {
+    left: 37.5%;
+  }
+  .hall {
+    left: 62.5%;
+  }
+  .gate {
+    left: 87.5%;
+  }
+  .paper h1 {
+    font-size: clamp(26px, 5vw, 42px);
+  }
+  .paper strong,
+  .email {
+    font-size: clamp(12px, 2vw, 17px);
+  }
+  .paper header {
+    gap: 5%;
+  }
+  #village .preview {
+    font-size: 13px;
+    padding: 5px 10px;
+    top: calc(100% + 7px);
+  }
+}
+@media (max-width: 580px) {
+  .shop .sign {
+    width: min(25vw - 7px, 118px);
+    padding: 8px 0;
+    font-size: clamp(12px, 3.65vw, 15px);
+  }
+  .sign svg,
+  .preview svg {
+    display: none;
+  }
+  .sign small {
+    font-size: 9px;
+  }
+  #village .preview {
+    font-size: 12px;
+    padding: 7px 8px;
+  }
+  .skills dl > div {
+    font-size: 0.9em;
+  }
+  .credential {
+    font-size: 0.87em;
+  }
+  .paper h1 {
+    font-size: 25px;
+  }
+}
+@media (max-width: 360px) {
+  .paper {
+    font-size: 13px;
+  }
+  .paper strong,
+  .email {
+    font-size: 11px;
+  }
+}
+/* The status window is the default entry point. Keep PDF shortcuts visible
+   even when WebGL isn't available. */
+#village [hidden] {
+  display: none !important;
+}
+.veil {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  overflow: auto;
+  overscroll-behavior: contain;
+  align-items: safe center;
+  justify-content: center;
+  background: radial-gradient(ellipse at 50% 45%, #3719301c, #3219265c);
+  backdrop-filter: blur(4px);
+  padding: 20px;
+}
+#village .status-layout:focus {
+  outline: none;
+}
+.status-layout {
+  display: grid;
+  grid-template-columns: minmax(0, clamp(490px, 40vw, 720px)) clamp(224px, 17vw, 288px);
+  align-items: center;
+  gap: clamp(16px, 1.6vw, 30px);
+  max-width: 100%;
+  margin: auto;
+}
+.notice {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+  border: 2px solid var(--edge);
+  box-shadow:
+    0 0 0 4px #995a35,
+    0 0 0 5px #d49456,
+    0 0 0 7px var(--edge),
+    0 7px 0 5px #43231c,
+    0 20px 44px #23142580,
+    inset 0 0 19px #9046143b;
+  border-radius: 9px;
+  max-height: calc(100svh - 44px);
+  overflow: hidden;
+}
+.status-title {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 9px 5%;
+  background: var(--wood);
+  border-bottom: 2px solid var(--edge);
+  box-shadow: inset 0 2px #ffc4867a, inset 0 -2px #391d1990;
+  color: #fff2d1;
+  text-shadow: 0 2px #4b251e;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+.status-title small {
+  font: 700 11px var(--display);
+  letter-spacing: 0.15em;
+  color: #f6d3a6;
+}
+.status-title::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  margin-inline: 5px;
+  background: #f6c48588;
+  box-shadow: 0 1px #421e18;
+}
+#village .history-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25em;
+  font-size: max(13px, 0.95em);
+  font-weight: 700;
+  color: var(--primary);
+}
+/* The whole heading opens the details, including the divider. */
+.history-toggle::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.history-toggle svg {
+  width: 1.25em;
+  height: 1.25em;
+  stroke-width: 2.2;
+}
+.history-toggle[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+#village .history-toggle:hover {
+  color: var(--primary-dark);
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+}
+#village .history-toggle:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+#village .status-title button:focus-visible {
+  outline: 2px solid #fff1cd;
+  outline-offset: 1px;
+}
+@media (max-width: 390px) {
+  .status-title small {
+    display: none;
+  }
+  .status-title {
+    gap: 5px;
+    padding-inline: 3.5%;
+    letter-spacing: 0.04em;
+    font-size: 15px;
+  }
+}
+#village .close {
+  order: 1;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 6px;
+  background: #371c1538;
+  box-shadow: inset 0 1px 2px #30150f6b, 0 1px #ffd5946b;
+}
+#village .close:hover {
+  background-color: #943829;
+}
+.paper {
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  scrollbar-color: #ad754c var(--subtle);
+  scrollbar-width: thin;
+  background: url('/assets/compass.svg') right 3% bottom 14% / 31% auto no-repeat;
+  color: var(--copy);
+  padding: 4.5% 5%;
+  font-size: clamp(14px, min(1.08vw, 2vh), 20px);
+}
+.paper header > div:not(.snapshot) {
+  flex: 1;
+  min-width: 0;
+}
+.meters {
+  margin-top: 9px;
+  display: grid;
+  gap: 4px;
+}
+.meters div {
+  display: flex;
+  align-items: center;
+  gap: 0.48em;
+  font: 700 clamp(12px, min(0.97vw, 1.85vh), 17px)/1.35 Consolas, monospace;
+  color: var(--ink);
+}
+.meters .hp {
+  --shine: #ffaba0;
+  --fill: #f05144;
+  --shade: #b41e32;
+  --label: var(--red);
+}
+.meters .mp {
+  --shine: #9ae5ff;
+  --fill: #3d9ce8;
+  --shade: #285bb9;
+  --label: #275783;
+}
+.meters svg {
+  width: 1.6em;
+  height: 1.6em;
+}
+.meters b {
+  color: var(--label);
+  width: 1.4em;
+}
+.meters i {
+  display: block;
+  flex: 1;
+  height: clamp(12px, 1.05em, 18px);
+  border: 2px solid #412a27;
+  clip-path: polygon(2px 0, calc(100% - 2px) 0, calc(100% - 2px) 2px, 100% 2px,
+    100% calc(100% - 2px), calc(100% - 2px) calc(100% - 2px), calc(100% - 2px) 100%,
+    2px 100%, 2px calc(100% - 2px), 0 calc(100% - 2px), 0 2px, 2px 2px);
+  background:
+    linear-gradient(to right, #fff5 1px, transparent 1px calc(100% - 2px), #412a27 0) 0 0 / var(--cell) 100%,
+    linear-gradient(var(--shine) 25%, var(--fill) 25% 73%, var(--shade) 73%);
+  --cell: 10%;
+}
+.mp i {
+  --cell: 12.5%;
+}
+.meters span {
+  min-width: 5.3em;
+  text-align: right;
+}
+#village .effects {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  list-style: none;
+  margin: 1.1em 0 0;
+  padding: 0;
+}
+.effects li {
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  padding: 0.2em 0.52em 0.2em 0.3em;
+  background: #225444;
+  border: 2px solid #413028;
+  box-shadow: inset 0 0 0 1px #fff5be4d, 0 1px 0 #fffae2;
+  border-radius: 3px;
+  color: #f8ffca;
+  font: 700 clamp(12px, min(0.9vw, 1.7vh), 16px)/1.5 'Microsoft JhengHei', sans-serif;
+  text-shadow: 0 1px #18151d;
+}
+.effects li:nth-child(2) {
+  color: #d6f7ff;
+  background: #27436b;
+}
+.effects li:nth-child(3) {
+  color: #ffe7ca;
+  background: #783942;
+}
+.effects svg {
+  width: 1.7em;
+  height: 1.7em;
+}
+@media (max-width: 510px) {
+  .effects li {
+    padding-inline: 0.2em 0.4em;
+    gap: 0.33em;
+  }
+  .credential {
+    gap: 0.5em;
+  }
+  .credential > span:nth-child(2) {
+    text-wrap: balance;
+  }
+}
+.bag-area {
+  position: absolute;
+  left: 11.4%;
+  top: 80%;
+  transform: translate(-50%, -50%);
+}
+#village .pack {
+  background: var(--paper);
+  border: 2px solid var(--edge);
+  padding: 0.73em 1.2em;
+  color: var(--ink);
+  font-size: clamp(15px, 1.18vw, 21px);
+  font-weight: bold;
+}
+.hint {
+  position: absolute;
+  top: calc(100% + 12px);
+  left: max(50%, 125px - 11.4vw + 50%);
+  transform: translateX(-50%);
+  white-space: nowrap;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  padding: 6px 13px;
+  border-radius: 18px;
+  color: var(--copy);
+  font-size: 13px;
+}
+.hint kbd {
+  font-weight: bold;
+  color: var(--primary);
+}
+@media (max-width: 850px), (max-aspect-ratio: 6/5) {
+  .street {
+    height: 100%;
+  }
+  .bag-area {
+    left: 50%;
+    top: 16%;
+  }
+  .hint {
+    left: 50%;
+  }
+  .shop {
+    top: 74%;
+  }
+  .veil {
+    padding: 11px;
+  }
+  #village .pack svg {
+    display: block;
+  }
+}
+@media (max-aspect-ratio: 1/2) {
+  .shop {
+    top: 70%;
+  }
+}
+@media (max-height: 475px) {
+  .bag-area {
+    top: max(36px, 11%);
+    left: max(90px, 13%);
+  }
+  .hint {
+    left: 0;
+    transform: none;
+    top: calc(100% + 6px);
+    font-size: 12px;
+  }
+  .shop {
+    top: min(76%, 100% - 82px);
+  }
+  .shop .sign,
+  #village .pack {
+    padding-block: 6px;
+  }
+  #village .preview {
+    top: calc(100% + 7px);
+  }
+}
+@media (max-width: 510px) {
+  .paper {
+    font-size: 14px;
+    padding: 5%;
+  }
+  #village .paper p {
+    line-height: 1.6;
+  }
+  .paper strong {
+    font-size: 12px;
+  }
+  .paper h1 {
+    font-size: 27px;
+  }
+  .meters div {
+    font-size: 11px;
+  }
+  .status-title {
+    padding-block: 6px;
+  }
+}
+@media (max-width: 360px) {
+  .paper {
+    font-size: 13px;
+  }
+  .paper strong {
+    font-size: 11px;
+  }
+  .meters div {
+    gap: 3px;
+  }
+}
+
+.origin {
+  font: 600 11px/1.45 'Segoe UI', sans-serif;
+  color: var(--muted);
+  letter-spacing: 0.085em;
+  margin: 2px 0 6px;
+  text-transform: uppercase;
+}
+.history {
+  border-bottom: 1px solid var(--rule);
+  margin-bottom: 0.8em;
+  padding-bottom: 0.8em;
+  color: var(--muted);
+  font-size: 0.96em;
+}
+.history dl > div {
+  display: grid;
+  grid-template-columns: 7.5em 1fr;
+  gap: 0.6em;
+}
+.history dl > div + div {
+  margin-top: 0.85em;
+}
+.history dt {
+  font: 800 0.93em/1.6 var(--sans);
+}
+.history dd {
+  color: var(--copy);
+  line-height: 1.7;
+}
+.history strong {
+  display: block;
+  font-family: inherit;
+  font-size: 1.04em;
+  font-weight: 700;
+  color: var(--primary-dark);
+  margin-bottom: 3px;
+}
+@media (max-height: 700px) {
+  .paper {
+    padding: 14px 5%;
+  }
+  .paper h1 {
+    font-size: 27px;
+  }
+  .skills dl > div {
+    line-height: 1.6;
+  }
+}
+#village .notice .paper {
+  padding-block: clamp(14px, 5svh - 16px, 36px);
+}
+@media (max-height: 690px), (max-width: 850px) {
+  .status-title {
+    padding-block: 5px;
+  }
+  #village .effects {
+    margin-top: 0.75em;
+  }
+  .profile-heading {
+    padding-block: 0.55em 0.35em;
+  }
+  .skills .profile-heading {
+    padding-top: 0;
+  }
+  .job {
+    margin-bottom: 0.35em;
+  }
+  .contact {
+    margin-top: 0.35em;
+  }
+  #village .paper p {
+    margin-block: 0.5em;
+    line-height: 1.6;
+  }
+}
+@media (max-height: 690px) and (min-width: 851px) {
+  #village .notice .paper {
+    padding-block: 12px;
+  }
+  .stat-label svg {
+    width: 1.94em;
+    height: 1.94em;
+  }
+}
+.profile-actions {
+  display: grid;
+  gap: clamp(10px, 1.7vh, 20px);
+}
+.profile-actions a {
+  display: flex;
+  align-items: center;
+  gap: 0.75em;
+  padding: 0.85em 0.95em;
+  min-height: clamp(58px, 8.4vh, 84px);
+  border-radius: 8px;
+  color: var(--ink);
+  background: var(--paper);
+  border: 2px solid var(--edge);
+  box-shadow: var(--plank);
+  text-shadow: 0 1px #fff5d1;
+  font-size: clamp(15px, 1.16vw, 20px);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.profile-actions a > svg:first-child {
+  width: 2.35em;
+  height: 2.35em;
+  padding: 0.24em;
+  font-size: inherit;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+.weapons .sign svg,
+.profile-actions a[href='#skills'] > svg:first-child {
+  color: #374e68;
+}
+.hall .sign svg,
+.profile-actions a[href='#projects'] > svg:first-child {
+  color: #1c605d;
+}
+.preview svg,
+.profile-actions a[target='_blank'] > svg:first-child {
+  color: #933f30;
+}
+.profile-actions .chevron,
+.profile-actions small {
+  margin-left: auto;
+  line-height: 1;
+  color: var(--muted);
+}
+.profile-actions .chevron {
+  width: 1.25em;
+  height: 1.25em;
+}
+.profile-actions a[download] {
+  background: url('/assets/wood-grain.svg'), linear-gradient(#347967, #19564a);
+  color: #fff4d6;
+  text-shadow: 0 1px #16392e;
+}
+.profile-actions a[download] > svg:first-child {
+  color: inherit;
+}
+.profile-actions small {
+  font: 600 0.72em 'Segoe UI', sans-serif;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+.profile-actions a[download] small {
+  color: inherit;
+}
+@media (max-width: 549px), (max-width: 619px) and (min-height: 451px),
+       (max-width: 850px) and (min-height: 721px) {
+  .status-layout {
+    grid-template-columns: 1fr;
+    width: 480px;
+    gap: 14px;
+  }
+  .notice {
+    max-height: calc(100svh - 172px);
+  }
+  #village .notice .paper {
+    padding-block: clamp(12px, 5svh - 26px, 26px);
+  }
+  .profile-actions {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .profile-actions a {
+    grid-column: span 3;
+    justify-content: center;
+    min-height: 46px;
+    padding: 6px 2px;
+    font-size: clamp(13px, 3.6vw, 16px);
+    gap: 0.5em;
+  }
+  .profile-actions a > svg:first-child {
+    width: 1.55em;
+    height: 1.55em;
+    padding: 0;
+  }
+  .profile-actions a:nth-child(-n+3) {
+    grid-column: span 2;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .profile-actions .chevron {
+    display: none;
+  }
+  .profile-actions small {
+    margin-left: 0;
+  }
+  .history dl > div {
+    grid-template-columns: 1fr;
+    gap: 1px;
+  }
+  .history dd strong {
+    font-size: 1em;
+    margin: 0;
+  }
+}
+@media (max-width: 365px) {
+  .profile-actions a {
+    padding-inline: 6px;
+    gap: 4px;
+    font-size: 12px;
+  }
+}
+@media (min-width: 620px) and (max-width: 850px) and (max-height: 720px) {
+  .status-layout {
+    grid-template-columns: minmax(0, 490px) clamp(176px, 28vw, 220px);
+  }
+}
+@media (min-width: 620px) and (max-height: 720px) {
+  .profile-actions a {
+    font-size: clamp(13px, 1.8vw, 15px);
+    gap: 0.5em;
+    padding: 6px 0.85em;
+    min-height: clamp(46px, 10svh, 65px);
+  }
+}
+@media (max-height: 625px), (max-width: 850px) and (max-height: 800px) {
+  #village .notice .paper {
+    padding-block: 10px;
+  }
+  .origin {
+    margin-block: 0 2px;
+  }
+  .meters {
+    margin-top: 4px;
+    gap: 2px;
+  }
+  .skills dl > div + div {
+    margin-top: 0.24em;
+  }
+  .stat-label svg {
+    width: 1.92em;
+    height: 1.92em;
+  }
+  .status-title {
+    padding-block: 2px;
+  }
+}
+/* Keep the name and location on a single line in shallow, wide windows. */
+@media (min-width: 550px) and (max-height: 625px),
+       (min-width: 620px) and (max-width: 850px) and (max-height: 740px) {
+  .paper h1 {
+    display: inline-block;
+  }
+  .origin {
+    display: inline-block;
+    margin-left: 1em;
+  }
+  #village .snapshot {
+    max-width: min(14.6vh, 88px);
+  }
+}
+@media (min-width: 620px) and (max-width: 670px) and (max-height: 650px) {
+  .effects li {
+    gap: 0.3em;
+    padding-inline: 0.3em;
+    font-size: 11px;
+  }
+}
+/* A landscape phone has space for the actions beside the profile. */
+@media (min-width: 550px) and (max-height: 450px) {
+  .status-layout {
+    width: min(100%, 712px);
+    grid-template-columns: minmax(0, 1fr) clamp(155px, 28vw, 210px);
+  }
+  .notice {
+    max-height: calc(100svh - 35px);
+  }
+  .profile-actions {
+    gap: 8px;
+  }
+  .profile-actions a {
+    min-height: clamp(44px, 12svh, 56px);
+    padding: 5px 10px;
+    gap: 0.46em;
+    font-size: clamp(12px, 2.1vw, 14px);
+  }
+  .profile-actions a > svg:first-child {
+    width: 1.55em;
+    height: 1.55em;
+    padding: 0;
+  }
+  .paper {
+    font-size: 13px;
+    padding-inline: 3.5%;
+  }
+  #village .effects {
+    gap: 4px;
+    margin-top: 0.5em;
+  }
+  .effects li {
+    gap: 0.3em;
+    padding: 0.15em 0.34em;
+    font-size: 11px;
+  }
+  .effects svg {
+    width: 1.45em;
+    height: 1.45em;
+  }
+  .paper h1 {
+    font-size: 23px;
+  }
+  .origin {
+    font-size: 10px;
+  }
+  .paper header strong {
+    font-size: 12px;
+  }
+  .meters div {
+    font-size: 11px;
+  }
+  #village .snapshot {
+    max-width: 70px;
+  }
+  #village .notice .paper {
+    padding-block: 7px;
+  }
+}
+/* In short viewports the disclosure also reveals the lower part of the profile. */
+@media (max-width: 619px) and (max-height: 755px), (max-height: 570px),
+       (max-width: 353px) and (max-height: 815px) {
+  .history[hidden] ~ .skills {
+    display: none;
+  }
+}
+@media (max-width: 619px) and (max-height: 620px), (max-height: 460px),
+       (max-width: 353px) and (max-height: 669px) {
+  .history[hidden] ~ p {
+    display: none;
+  }
+}

@@ -1,0 +1,436 @@
+{
+  "collections": [
+    {
+      "id": "life",
+      "name": "生活動態",
+      "pinnedSlug": "rd-festival",
+      "categories": [
+        "動態消息"
+      ]
+    },
+    {
+      "id": "tech",
+      "name": "技術文章",
+      "categories": [
+        "遊戲開發",
+        "程式設計",
+        "建置部署",
+        "AI 相關"
+      ]
+    }
+  ],
+  "articles": [
+    {
+      "slug": "ai-era-software-teams",
+      "collection": "tech",
+      "publishedAt": "2026-12-20",
+      "title": "AI 時代，寫程式的人該怎麼分工？",
+      "categories": [
+        "程式設計",
+        "AI 相關"
+      ],
+      "links": [
+        {
+          "label": "Modbus TCP/IP 實作指南",
+          "url": "https://www.modbus.org/docs/Modbus_Messaging_Implementation_Guide_V1_0b.pdf#page=10"
+        },
+        {
+          "label": "RFC 9293 §3.8.4 · TCP Keep-Alives",
+          "url": "https://www.rfc-editor.org/rfc/rfc9293.html#section-3.8.4"
+        }
+      ],
+      "summary": "假設 Modbus TCP Server 最多能接四台，第五台在第 31 秒連進來，該不該連得上？這個問題，比估一個功能要寫幾天，更能幫我判斷工作該怎麼分。",
+      "sections": [
+        {
+          "heading": "",
+          "paragraphs": [
+            "以前排開發時程，我習慣按功能（by function）拆工作。這個功能你做，那個功能我做，大家各自估一下要花幾天，再把時程拉出來。",
+            "那時候，光是把 code 一行一行寫出來，就占了我大半的開發時間。現在有了 AI，有些功能從頭到尾，我連一行都不用自己打。",
+            "這讓我一直在想一個問題。假設 AI 真的能把我手上的功能全部寫完，那我怎麼知道自己已經接太多了？"
+          ]
+        },
+        {
+          "heading": "第五台到底連不連得上？",
+          "paragraphs": [
+            "我現在會先看自己對規格（Spec）理解到什麼程度。拿我熟悉的 Modbus TCP 來說，假設今天 PM 開了一條產品規格。",
+            "「Server 最多同時接受四條 Modbus TCP 連線。任何一條連線閒置滿 30 秒，Server 就要主動關閉它。」",
+            "看完這兩句，我大概已經可以叫 AI 開始寫了。但如果今天 QA 拿下面這個情境來問我呢？",
+            "四台上位機各建立一條連線。前三台每秒都在讀取暫存器，第四台在第 0 秒讀完最後一筆資料就停止輪詢，之後每隔 10 秒仍有 TCP keepalive 封包往來。",
+            "第 31 秒，第五台上位機嘗試連線。這時候它該不該連得上？"
+          ]
+        },
+        {
+          "heading": "規格裡的「閒置」是什麼意思？",
+          "paragraphs": [
+            "如果我看的是 TCP 封包，第四條連線一直都有動靜。可是打開 Modbus 的通訊紀錄，這 30 秒裡，第四台連一筆讀寫請求都沒送。",
+            "這時候我會回去問 PM，當初為什麼要加這個逾時設定？假設客戶碰到的問題是，監控軟體已經停止讀取資料，卻一直占著連線，害維護人員的筆電連不進去。那我就知道，第五台應該要連得上。",
+            "有了這個答案，我才知道 Spec 該怎麼補。每條連線各自計時，從連線建立時開始，收到有效的 Modbus 請求才重新計時。TCP keepalive 不會重設這個計時器。",
+            "如果我只叫 AI 測「四條連線都在用，第五條進不來」和「完全沒封包，30 秒後斷線」，兩項測試都可能通過，維護人員到了現場，筆電還是連不進去。"
+          ]
+        },
+        {
+          "heading": "這跟分工有什麼關係？",
+          "paragraphs": [
+            "以前照功能拆，我可能負責 TCP 連線管理，同事負責解析 Modbus 封包，QA 再各自驗證。現在我要多問一句，誰負責確認第四台停止輪詢之後，第五台能不能接手？",
+            "如果這一段由我負責，我就得知道客戶為什麼需要這個設定、哪一種請求會重設計時器，還有 QA 要怎麼重現現場的狀況。程式可以分開寫，這幾件事我得串得起來。",
+            "現在我比較不擔心 AI 寫錯一段 code。規格清楚，我還能拿它來檢查程式。我更擔心自己把「閒置」定義錯了，再讓 AI 照著同一份錯誤的規格，把程式和測試都寫完。",
+            "當 PM 的需求愈來愈細，測試愈做愈精確，我能負責的範圍，就取決於我對手上這些規格的理解。哪天我忙到只看見測試全過，卻連「第五台該不該連得上」都沒想過，就算 AI 還寫得完，我也已經接太多了。"
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "godot-ai",
+      "categories": [
+        "遊戲開發",
+        "AI 相關"
+      ],
+      "title": "從遊戲開發談起，我如何用 AI 探索未知的領域？",
+      "summary": "當時的 AI 一次只能做好一小段任務，我卻想靠它做出一整款遊戲。我從一隻翻轉 180 度的手開始，重新安排從設計到驗收的開發流程。",
+      "sections": [
+        {
+          "heading": "",
+          "paragraphs": [
+            "AI 連那麼難的數學題都解得出來，怎麼會看不出角色的手翻了 180 度？",
+            "早在 Codex 還沒有 Astra 的時候，我就開始用 AI 做遊戲了。我平常寫韌體，很好奇靠著 AI，自己能在遊戲開發這個陌生的領域走多遠。",
+            "開發初期，我燒了一堆 token，做出來的東西堪稱一場災難。最讓我覺得弔詭的，就是那隻手。"
+          ]
+        },
+        {
+          "heading": "AI 一次只能做一小段，整款遊戲怎麼做？",
+          "paragraphs": [
+            "當時的 AI 很難連續執行一長串指令。光是調一個握劍的姿勢，就得轉一下手腕、換個角度看，再回頭修。碰到美感這類抽象的要求，它就更難抓到我的意思了。",
+            "就算把手修好了，離我想做的遊戲還很遠。假設我想讓玩家撿起一把劍，靠近時要看到提示，按下按鍵後，地上的劍要消失，背包裡要多一把。等玩家把劍裝備上去，我才會看到那隻握劍的手。",
+            "後來我開始懷疑，會不會是我太懶了？",
+            "我腦中已經把這段遊戲玩過一遍了。可是假如我只跟 AI 說「幫我做撿取物品的功能」，哪些系統要一起改、做完怎麼知道對不對，就全留給它猜了。"
+          ]
+        },
+        {
+          "heading": "我改了三件事",
+          "paragraphs": [
+            "第一，我先把玩家要做的事走一遍，再照順序拆成 AI 一次做得完的任務。每一步都寫清楚能改哪裡、做完要看到什麼。美術也有固定流程，像是調整手腕時，鏡頭和角色的其他動作就先別動。",
+            "第二，我開始寫工具給 AI 用。我把現有的開源專案和 Blender 外掛整合起來，將需要反覆操作的步驟包成 AI 能直接呼叫的工具。這樣一來，AI 要微調模型時，改幾個參數就能再試一次，成功率也高了許多。",
+            "第三，我把常出錯的地方做成可以反覆檢查的項目。像是撿起一把劍後，背包裡有沒有多一把，這種事可以交給測試腳本。需要我親眼看的，我就讓 AI 用 Godot 擷取畫面，把修改前後的結果並排放在網頁上。",
+            "最後，我還得把整段玩過一遍。拿剛才的例子來說，從走近那把劍到把它裝備起來，提示、背包和角色動作都得接得上，我才算驗收完這個功能。"
+          ]
+        },
+        {
+          "heading": "從我看得出差別的地方開始",
+          "paragraphs": [
+            "我用這套流程打下了遊戲的基礎。等到 Astra 6.3 推出，我在原本的基礎上繼續做，遊戲的美術品質又往上跳了一大截。",
+            "回頭看，當時我還不會做出一個自然的握劍動作，卻已經看得出那隻手反了。這就夠我開始了。",
+            "現在碰到陌生的領域，我會先讓 AI 做一版，再挑一個自己看得出差別的地方下手。每次我把「哪裡怪怪的」說清楚，寫成一個具體的檢查步驟，下一次 AI 就少一件事要猜。"
+          ]
+        }
+      ],
+      "collection": "tech",
+      "publishedAt": "2026-12-20"
+    },
+    {
+      "slug": "rostarly-scheduling",
+      "collection": "life",
+      "publishedAt": "2026-09-30",
+      "title": "Rostarly 自動排班，從診所的預休表排到整個月",
+      "categories": [
+        "動態消息"
+      ],
+      "summary": "第一次從零做 SaaS，我和物理治療診所主管一起核對排班規則。這段實錄用十位虛構成員，示範如何保留預休、排出整月班表。",
+      "sections": [
+        {
+          "heading": "",
+          "paragraphs": [
+            "如果治療師已經排好下個月的休假，每個門診時段還能分到足夠的人手嗎？我和物理治療診所的主管一起核對實際排班條件，把各時段需要的人數、預休、工時和輪班限制寫進 Rostarly。"
+          ]
+        },
+        {
+          "heading": "先讓本機排出一份可用的班表",
+          "paragraphs": [
+            "就算關閉 AI Boost，本機引擎也能檢查人力缺口、保留預休，並比較符合規則的排班組合。這次示範用十位虛構成員，每個門診時段安排兩人。主管可以對照原班表和建議結果，確認提醒後再採用，必要時也能還原。"
+          ]
+        },
+        {
+          "heading": "從本機工具到雲端服務",
+          "paragraphs": [
+            "這是我第一次從頭做 SaaS。我自己設定網域與 DNS，將服務部署到 Google Cloud Run，再串接 Google OAuth，讓使用者可以用 Google 帳號註冊與登入。",
+            "接著我把 AI Agent 接到排班引擎。主管可以直接說明想調整哪天的班次，讓助理先釐清條件，再交給引擎試算。最後是否採用這份修改，由主管決定。"
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "mqtt-broker-mesh",
+      "collection": "life",
+      "publishedAt": "2026-06-27",
+      "title": "開源我的 MQTT Broker Mesh，在六台 ESP32 上實測",
+      "categories": [
+        "動態消息"
+      ],
+      "summary": "我把 Broker 搬到 Zephyr，用六台 ESP32 測試跨節點發布、訂閱和斷線接手，也讓熱門 Topic 分散到不同節點。",
+      "sections": [
+        {
+          "heading": "",
+          "paragraphs": [
+            "這陣子我在做一個實驗。如果 MQTT 用戶端連上的那台 Broker 突然離線，其他節點能不能繼續傳訊？我把這個專案的程式碼和測試結果放上了 GitHub。"
+          ]
+        },
+        {
+          "heading": "讓不同裝置上的 Broker 一起工作",
+          "paragraphs": [
+            "除了 Linux，我也把 Broker 移植到 Zephyr RTOS，燒錄到六台 ESP32。四台走 Wi-Fi，另外兩台透過 W5500 連上乙太網路。",
+            "我讓發布端和訂閱端各自連到不同的 Broker，檢查同一個 Topic 的訊息能不能跨節點送到。用戶端只要知道訂閱的主題，節點之間會負責同步與轉送。"
+          ]
+        },
+        {
+          "heading": "拔掉一個節點，看看訊息去哪裡",
+          "paragraphs": [
+            "我在測試中隨機關掉部分 Broker，驗證其他節點能否接手，以及離線節點回來後如何恢復服務。我也加入負載平衡，讓熱門 Topic 和用戶端連線可以分散到負載較低的節點。"
+          ]
+        }
+      ],
+      "links": [
+        {
+          "label": "LinkedIn 貼文",
+          "url": "https://lnkd.in/p/gJXTtinw"
+        },
+        {
+          "label": "GitHub 專案",
+          "url": "https://github.com/judadao/mqtt_field_bridge_app"
+        }
+      ]
+    },
+    {
+      "slug": "rd-festival",
+      "collection": "life",
+      "publishedAt": "2025-12-15",
+      "title": "第一次擔任 Moxa RD Festival 總召",
+      "categories": [
+        "動態消息"
+      ],
+      "summary": "第一次負責公司的年度盛事，我和各部門夥伴一起籌辦研發成果展與技術演講。最開心的是，活動獲得了與會同仁的高度好評。",
+      "sections": [
+        {
+          "heading": "",
+          "paragraphs": [
+            "RD Festival 是 Moxa 的年度盛事。今年第一次當總召，從展覽和演講的內容，到人手怎麼分、預算怎麼用，我都得和各團隊一起決定。活動落幕的那一刻真的很累，也很有成就感。",
+            "平常我把心力放在韌體開發，這次得學著帶領團隊，把不同部門一整年的研發成果，整理成同事能看懂、也能互相交流的展覽和演講。",
+            "最讓我開心的是，活動獲得了與會同仁的高度好評。謝謝一路投入的夥伴，從挑選展品到安排每場演講，這份肯定屬於我們整個團隊。"
+          ]
+        }
+      ],
+      "links": [
+        {
+          "label": "LinkedIn 貼文",
+          "url": "https://lnkd.in/p/gCiCwvpf"
+        }
+      ]
+    },
+    {
+      "slug": "go-moxa-assistant",
+      "collection": "life",
+      "publishedAt": "2024-06-11",
+      "title": "用 Go 做了一個能串接不同機型的 Moxa AI 助手",
+      "categories": [
+        "動態消息"
+      ],
+      "summary": "我把裝置、觸發條件和動作組成任務，用 AI 協助查詢與產生指令，讓不同型號的設備也能互相觸發。",
+      "sections": [
+        {
+          "heading": "",
+          "paragraphs": [
+            "我用 Go 做了一個小工具，讓不同型號的 Moxa 裝置可以透過 REST API 一起工作。設定一個任務時，先指定機型、觸發條件和對應的動作。程式執行中可以隨時加入新任務，也可以同時處理多個任務。"
+          ]
+        },
+        {
+          "heading": "把裝置操作拆成可組合的動作",
+          "paragraphs": [
+            "我把每個機型的操作包成共用介面。同一個回呼函式收到不同的裝置物件，就會呼叫對應的實作。要換機型或組合新的任務，可以沿用前面寫好的動作。",
+            "AI 負責協助查詢任務，或把要做的事整理成固定格式的指令。實際執行的仍然是程式裡已定義好的操作。"
+          ]
+        }
+      ],
+      "links": [
+        {
+          "label": "LinkedIn 貼文",
+          "url": "https://lnkd.in/p/gPeaUCZ2"
+        },
+        {
+          "label": "GitHub 專案",
+          "url": "https://github.com/judadao/go-Moxa"
+        }
+      ]
+    },
+    {
+      "slug": "go-local-packages",
+      "collection": "tech",
+      "publishedAt": "2024-04-18",
+      "title": "Go 怎麼引用本機套件？從 C/C++ 的 include 談起",
+      "categories": [
+        "程式設計"
+      ],
+      "summary": "習慣用相對路徑找標頭檔後，我第一次在 Go 裡拆套件就卡在 import。用 hello 和 note 兩個目錄，看看 go.mod 怎麼決定路徑。",
+      "sections": [
+        {
+          "heading": "從檔案路徑換成套件路徑",
+          "paragraphs": [
+            "寫 C 或 C++ 時，我常從目前檔案的位置出發，找要引用的標頭檔。換到 Go 的模組模式，主程式要匯入的是一個套件。要知道 import 怎麼寫，先看專案根目錄的 go.mod。"
+          ]
+        },
+        {
+          "heading": "一個模組，兩個套件",
+          "paragraphs": [
+            "我在 goMd 目錄執行 go mod init goMd，然後建立 main.go、hello/hello.go 和 note/note.go。這三個檔案共用同一份 go.mod。",
+            "hello.go 宣告 package hello，提供 SayHello 函式。note.go 則宣告 package note，提供 SayHello2。兩個函式的名字都以大寫字母開頭，讓其他套件可以呼叫。"
+          ]
+        },
+        {
+          "heading": "回到 main.go",
+          "paragraphs": [
+            "go.mod 裡的模組名稱是 goMd，所以在後面接上相對於模組根目錄的子目錄，就能找到這兩個套件。",
+            "```\npackage main\nimport (\n    \"goMd/hello\"\n    \"goMd/note\"\n)\nfunc main() {\n    hello.SayHello()\n    note.SayHello2()\n}\n```",
+            "在根目錄執行 go run . 就能測試。碰到找不到套件的錯誤，我會先核對模組名稱和子目錄，再檢查要呼叫的函式有沒有匯出。"
+          ]
+        }
+      ],
+      "links": [
+        {
+          "label": "GitBook 原文 · 2024.04.18",
+          "url": "https://dds-technical-artical.gitbook.io/go-tutorial/go-shi-yong-xin-de/go-how-to-use-golang-local-module"
+        },
+        {
+          "label": "LinkedIn 貼文",
+          "url": "https://lnkd.in/p/gVitzZ_6"
+        }
+      ]
+    },
+    {
+      "slug": "gitlab-runner-executor",
+      "collection": "tech",
+      "publishedAt": "2024-02-21",
+      "title": "GitLab CI/CD 的 Runner 和 Executor 各做什麼？",
+      "categories": [
+        "建置部署"
+      ],
+      "summary": "一次 push 之後，是誰讀取 .gitlab-ci.yml、誰接下測試工作，又是誰準備容器？沿著一個測試任務看完整流程。",
+      "sections": [
+        {
+          "heading": "GitLab 怎麼知道要跑哪些工作",
+          "paragraphs": [
+            "我把程式推到 GitLab 後，希望先執行測試，通過了才部署。這個流程寫在專案的 .gitlab-ci.yml 裡。當推送符合觸發條件，GitLab 就依照設定建立 pipeline，排出這次要執行的工作。"
+          ]
+        },
+        {
+          "heading": "Runner 接工作，Executor 準備執行環境",
+          "paragraphs": [
+            "Runner 會向 GitLab 取得符合條件的工作。接到工作後，Runner 透過自己設定的 Executor 準備環境並執行腳本，最後把執行紀錄和結果送回 GitLab。",
+            "例如使用 Docker Executor，可以讓測試在指定映像檔建立的容器中執行。如果改用 Shell Executor，腳本就在安裝 Runner 的主機環境執行。"
+          ]
+        },
+        {
+          "heading": "從哪裡開始排查",
+          "paragraphs": [
+            "如果工作一直停在等待狀態，我會先看有沒有可接手的 Runner。若工作已經啟動，卻找不到測試指令，我會去查它實際跑在哪個環境、裡面安裝了什麼。"
+          ]
+        }
+      ],
+      "links": [
+        {
+          "label": "DEV 原文 · 2024.02.20",
+          "url": "https://dev.to/judd/cicd-liu-cheng-tu-30nk"
+        },
+        {
+          "label": "LinkedIn 貼文",
+          "url": "https://lnkd.in/p/gdtXNZdw"
+        }
+      ]
+    },
+    {
+      "slug": "docker-bind-mount",
+      "collection": "tech",
+      "publishedAt": "2024-02-21",
+      "title": "用 Docker 掛載本機資料夾，重建容器也能保留檔案",
+      "categories": [
+        "建置部署"
+      ],
+      "summary": "我把 Python 環境寫進 Dockerfile，再把工作目錄掛進容器。容器可以重建，程式和輸出仍留在本機。",
+      "sections": [
+        {
+          "heading": "先決定什麼要放進映像檔",
+          "paragraphs": [
+            "我把執行環境交給 Dockerfile，原始碼和工作資料留在自己的電腦。以 Python 專案為例，先在專案目錄放一份 requirements.txt，再讓 Docker 建立映像檔時安裝相依套件。",
+            "```\nFROM python:3.9-slim\nWORKDIR /code\nCOPY requirements.txt /tmp/requirements.txt\nRUN pip install -r /tmp/requirements.txt\n```"
+          ]
+        },
+        {
+          "heading": "讓本機和容器使用同一份檔案",
+          "paragraphs": [
+            "在專案目錄裡建置映像檔，再把目前的目錄掛載到容器的 /code。以下指令以 Bash 為例。",
+            "```\ndocker build -t local-python .\ndocker run --rm -it -v \"$PWD:/code\" local-python sh\n```",
+            "現在從容器寫入 /code 的結果會直接出現在本機資料夾。離開後即使容器被移除，這些檔案仍在。掛載的目錄是共用的，從容器刪除檔案也會影響本機。"
+          ]
+        },
+        {
+          "heading": "大型專案裡的目錄怎麼放",
+          "paragraphs": [
+            "有些模組得出現在指定路徑，但我想把工作資料和原本的專案目錄分開。這時可以先掛載到獨立位置，再用 ln -s 建立符號連結，讓程式從預期的位置找到資料。"
+          ]
+        }
+      ],
+      "links": [
+        {
+          "label": "DEV 原文 · 2024.02.20",
+          "url": "https://dev.to/judd/docker-gua-zai-local-folder-53ip"
+        },
+        {
+          "label": "LinkedIn 貼文",
+          "url": "https://lnkd.in/p/gCaJtk7H"
+        }
+      ]
+    },
+    {
+      "slug": "go-docker-windows",
+      "collection": "tech",
+      "publishedAt": "2024-02-21",
+      "title": "在 Windows 用 Docker 跑 Go，從掛載目錄到 go.mod",
+      "categories": [
+        "程式設計",
+        "建置部署"
+      ],
+      "summary": "我在 Windows 編輯程式，讓容器負責編譯和執行。以一個 hello 套件為例，整理本機路徑、容器目錄和模組名稱的關係。",
+      "sections": [
+        {
+          "heading": "讓程式留在 Windows",
+          "paragraphs": [
+            "我想在本機用習慣的編輯器改 Go 程式，又想把編譯環境留在 Docker 裡。做法是把 Windows 專案目錄掛載到容器內的 /app，容器也從這個目錄開始工作。",
+            "先在專案根目錄放一份 Dockerfile。這個範例只需要 Go 映像檔和工作目錄。",
+            "```\nFROM golang:latest\nWORKDIR /app\n```"
+          ]
+        },
+        {
+          "heading": "從 PowerShell 進入容器",
+          "paragraphs": [
+            "在 Dockerfile 所在的資料夾建置映像檔，將目前目錄掛進容器。",
+            "```\ndocker build -t go-work .\ndocker run --rm -it -v \"${PWD}:/app\" go-work bash\n```",
+            "接下來在容器裡執行 pwd，確認目前位置是 /app。新專案在這裡跑一次 go mod init app，Windows 的專案資料夾也會出現 go.mod。"
+          ]
+        },
+        {
+          "heading": "讓 main.go 找得到 hello",
+          "paragraphs": [
+            "我把 hello.go 放在 src/hello 下，宣告 package hello，並寫一個匯出的 SayHello 函式。因為模組叫 app，main.go 會用 import \"app/src/hello\" 匯入，再呼叫 hello.SayHello()。",
+            "回到 /app 執行 go run .。如果把 hello 移到和 main.go 同一層的子目錄，匯入路徑就改成 app/hello。關鍵是 go.mod 宣告的模組名稱和套件所在的子目錄。"
+          ]
+        }
+      ],
+      "links": [
+        {
+          "label": "GitBook 原文 · 2024.04.18",
+          "url": "https://dds-technical-artical.gitbook.io/go-tutorial/go-shi-yong-xin-de/go-windows-zhong-golang-docker-+-go.mod"
+        },
+        {
+          "label": "LinkedIn 貼文",
+          "url": "https://lnkd.in/p/gKKiSey2"
+        }
+      ]
+    }
+  ]
+}

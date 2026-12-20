@@ -9,23 +9,36 @@ npm install
 npm run dev
 ```
 
-Open `http://localhost:3000`.
+Open [the local website](http://127.0.0.1:3000/). The same command starts [the article editor](http://127.0.0.1:3001/) on the loopback interface.
 
-Run the production export tests before deploying:
+Run the production export tests before deploying.
 
 ```powershell
 npm run test:e2e
 ```
 
-Regenerate the resume PDF from the Material-styled resume page:
+Regenerate the resume PDF from the Material-styled resume page.
 
 ```powershell
 npm run pdf:resume
 ```
 
+## Academy articles
+
+The [latest articles](http://127.0.0.1:3000/#articles) view shows up to three dated summaries from each collection, with [updates](http://127.0.0.1:3000/#life) first and [technical posts](http://127.0.0.1:3000/#articles/tech) second. A collection's optional `pinnedSlug` in `app/village/articles.json` reserves the first spot in its homepage preview. The remaining spots and the full catalogs follow publication date, newest first. Entries from the same day keep their file order. Each searchable catalog lists six posts at a time.
+
+Use the local editor to create, preview or edit a post. Enter a date, title, categories, summary and body. Separate paragraphs with a blank line and use `##` for section headings. Each optional source link takes one line in the form `Label | https://example.com`. The editor saves to `app/village/articles.json` and rejects changes based on an outdated copy. Saving does not deploy the site.
+
+Collection names and categories live in the JSON file. Keep published slugs stable. The gallery in `app/village/articles.ts` associates slugs with local assets. Both the project entry and the Rostarly update use `public/assets/rostarly-demo.gif`.
+
+Run `npm run editor` only if the Next.js dev server was started separately. Run `npm run test:editor` to test the editor with a temporary copy of the posts. GitHub Pages serves only the static export, which contains no editor service.
+
 ## Structure
 
-- `app/page.tsx` - page content
+- `app/village/Village.tsx` - street navigation and profile
+- `app/village/Profile.tsx` - skills, projects and room navigation
+- `app/village/Academy.tsx` - article catalog and reader
+- `app/village/models.ts` and `app/village/renderer.ts` - Three.js scenes
 - `app/globals.css` - site styles
 - `public/assets/profile.png` - profile image
 - `public/assets/English_CV.pdf` - resume PDF

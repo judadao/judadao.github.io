@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>文章編輯器 · Harry Ju</title>
+    <link rel="stylesheet" href="/editor.css" />
+    <script type="module" src="/editor.js"></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>文章編輯器 <small>僅限本機</small></h1>
+        <a href="http://127.0.0.1:3000/#articles" target="_blank" rel="noopener">前往文章目錄</a>
+      </header>
+      <div class="toolbar">
+        <select id="picker" aria-label="選擇文章"></select>
+        <button id="new" type="button">新增文章</button>
+      </div>
+      <form id="form">
+        <label>文章標題<input id="title" required autocomplete="off" placeholder="輸入標題" /></label>
+        <div class="pair">
+          <label>文章類型<select id="collection"></select></label>
+          <label>發文日期<input id="date" type="date" required /></label>
+        </div>
+        <fieldset>
+          <legend>分類（可複選）</legend>
+          <div id="tags"></div>
+        </fieldset>
+        <label
+          >網址代稱<input
+            id="slug"
+            maxlength="100"
+            placeholder="留白會自動產生，也可用小寫英文、數字和連字號"
+            pattern="[a-z0-9]+(-[a-z0-9]+)*"
+            autocomplete="off"
+        /></label>
+        <label
+          >摘要<textarea required id="summary" rows="3" placeholder="目錄會顯示這段摘要"></textarea>
+        </label>
+        <label
+          >內文 <small>以空白行分段，用「## 小標題」另開一節。</small>
+          <textarea required id="body" rows="13" placeholder="開始撰寫內文"></textarea>
+        </label>
+        <label
+          >相關連結 <small>選填，每行填寫一組名稱和 HTTPS 網址，中間用 | 分隔。</small>
+          <textarea id="links" rows="2" placeholder="原文 | https://example.com"></textarea>
+        </label>
+        <div id="preview" hidden></div>
+        <footer>
+          <span id="message" role="status"></span>
+          <a id="view" target="_blank" rel="noopener" hidden>查看文章</a>
+          <button type="button" id="toggle">預覽</button>
+          <button type="submit" id="save" disabled>儲存到本機</button>
+        </footer>
+      </form>
+    </main>
+  </body>
+</html>

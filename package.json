@@ -4,10 +4,12 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "next dev",
+    "dev": "node scripts/dev.mjs",
     "build": "next build",
     "start": "next start",
-    "preview": "next dev",
+    "preview": "node scripts/dev.mjs",
+    "editor": "node scripts/editor/server.mjs",
+    "test:editor": "node --test scripts/editor/editor.test.mjs",
     "pdf:resume": "node scripts/generate-resume-pdf.mjs",
     "serve:out": "serve out -l 4173",
     "test:e2e": "npm run build && playwright test && node scripts/assert-resume-pdf.mjs"
@@ -16,18 +18,22 @@
     "@emotion/cache": "^11.14.0",
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
-    "@mui/icons-material": "^9.1.1",
+    "@fontsource/fraunces": "^5.3.2",
+    "@fontsource/nunito-sans": "^5.3.1",
     "@mui/material": "^9.1.2",
     "@mui/material-nextjs": "^9.1.1",
+    "lucide-react": "^1.94.0",
     "next": "latest",
     "react": "latest",
-    "react-dom": "latest"
+    "react-dom": "latest",
+    "three": "^0.187.0"
   },
   "devDependencies": {
     "@playwright/test": "^1.61.1",
     "@types/node": "latest",
     "@types/react": "latest",
     "@types/react-dom": "latest",
+    "@types/three": "^0.187.0",
     "serve": "^14.2.6",
     "typescript": "latest"
   },

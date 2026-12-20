@@ -1,12 +1,20 @@
-html {
+:root {
+  color-scheme: light;
+  --surface: #f5e4c0;
+  --subtle: #ecdbb7;
+  --ink: #40241c;
+  --copy: #503326;
+  --muted: #765038;
+  --rule: #8e583945;
+  --outline: #b99568;
+  --primary: #1c6156;
+  --primary-dark: #15473f;
+  --primary-light: #e3e4bb;
+  --green: #256048;
+  --red: #a5382e;
+  --amber: #934a25;
+  --shadow: 0 2px 5px #42221570, 0 10px 28px #45271236;
   scroll-behavior: smooth;
-}
-
-body {
-  background:
-    radial-gradient(circle at 8% 0%, rgba(15, 111, 120, 0.14), transparent 28%),
-    radial-gradient(circle at 92% 6%, rgba(109, 93, 252, 0.13), transparent 30%),
-    #f6f8fb;
 }
 
 a {
