@@ -245,7 +245,6 @@
   max-width: min(760px, 90svh);
   justify-self: center;
   aspect-ratio: 600/480;
-  perspective: 1000px;
   border-radius: 8px;
 }
 .module::before {
@@ -276,7 +275,7 @@
 @keyframes current-flow { to { stroke-dashoffset: -112; } }
 .module[data-paused=true] .signal { animation-play-state: paused; }
 .silicon, .silicon img { position: absolute; height: 100%; top: 0; display: block; }
-.silicon { width: 80%; left: 10%; transform-style: preserve-3d; }
+.silicon { width: 80%; left: 10%; }
 .silicon::before {
   content: '';
   position: absolute;
@@ -718,7 +717,7 @@ html:has(.case-dialog[open]) { overflow: hidden; }
     animation-timeline: view();
     animation-range: exit 0% exit 100%;
   }
-  @keyframes module-scroll { to { translate: 2% 12%; scale: .89; } }
+  @keyframes module-scroll { to { translate: 0 12%; scale: .89; } }
   .case .card-spotlight {
     animation: cover-reveal linear both;
     animation-timeline: view();

@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { ArrowDown, ArrowDownRight, Check, Copy, Download, Mail, Pause, Play } from 'lucide-react';
 import { CopyButton, CopyButtonIcon } from '@animate-ui/react/primitives/buttons/copy';
 import { mqttLinks } from '../profile';
-import { motion, useReducedMotion, useSpring } from 'motion/react';
 import Circuit from './Circuit';
 import { BlurText } from './interactions';
 
@@ -90,37 +89,16 @@ export function Contact() {
 
 function Module() {
   const [paused, setPaused] = useState(false);
-  const reduced = useReducedMotion();
-  const pitch = useSpring(0, { stiffness: 125, damping: 18 });
-  const yaw = useSpring(0, { stiffness: 125, damping: 18 });
   const action = paused ? '播放模型動畫' : '暫停模型動畫';
   return (
-    <div
-      className="module"
-      data-paused={paused}
-      onPointerMove={(event) => {
-        if (reduced || paused || event.pointerType !== 'mouse') return;
-        const box = event.currentTarget.getBoundingClientRect();
-        yaw.set(((event.clientX - box.left) / box.width - 0.5) * 22);
-        pitch.set((0.5 - (event.clientY - box.top) / box.height) * 17);
-      }}
-      onPointerLeave={() => {
-        yaw.set(0);
-        pitch.set(0);
-      }}
-    >
+    <div className="module" data-paused={paused}>
       <div className="module-dial" aria-hidden="true">
         <i />
         <i />
         <i />
       </div>
       <Circuit />
-      <motion.div
-        style={{ rotateX: pitch, rotateY: yaw }}
-        className="silicon"
-        role="img"
-        aria-label="嵌入式通訊模組"
-      >
+      <div className="silicon" role="img" aria-label="嵌入式通訊模組">
         {['io', 'logic', 'shell'].map((layer) => (
           <img
             key={layer}
@@ -133,7 +111,7 @@ function Module() {
             draggable={false}
           />
         ))}
-      </motion.div>
+      </div>
       <button
         type="button"
         className="module-action"

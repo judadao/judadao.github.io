@@ -783,6 +783,20 @@ test('the home page defaults to the professional portfolio and links to the vill
   await expect(page.locator('#projects')).toBeVisible();
 });
 
+test('moving the pointer across the module keeps the assembly centred', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => document.fonts.ready);
+  const model = page.getByRole('img', { name: '嵌入式通訊模組' });
+  const bounds = (await model.boundingBox())!;
+  for (const fraction of [0.1, 0.9]) {
+    await page.mouse.move(bounds.x + bounds.width * fraction, bounds.y + bounds.height / 2, {
+      steps: 12,
+    });
+    expect(await model.boundingBox()).toEqual(bounds);
+    await expect(model.locator('.shell')).toHaveCSS('animation-play-state', 'running');
+  }
+});
+
 test('professional projects and the article reader work on narrow screens', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto('/');
