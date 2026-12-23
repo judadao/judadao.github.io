@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import './globals.css';
+import SiteUpdate from './SiteUpdate';
 import ThemeRegistry from './theme';
 
 export const metadata: Metadata = {
@@ -14,6 +15,11 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="zh-Hant">
+      <head>
+        {process.env.NODE_ENV === 'production' && process.env.SITE_BUILD && (
+          <SiteUpdate build={process.env.SITE_BUILD} />
+        )}
+      </head>
       <body>
         <ThemeRegistry>{children}</ThemeRegistry>
       </body>

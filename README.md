@@ -31,6 +31,12 @@ The [RPG page](http://127.0.0.1:3000/rpg) is a separate static route. Choose a b
 
 The town uses layers exported from the author's Ember Souls Godot project. The sky, trees, windmill and street are composed in CSS. All runtime files are local and the website does not require Godot. The indoor scenes load Three.js on demand. See [interface credits](public/THIRD_PARTY.md) for component references.
 
+## Deployment updates
+
+Each production export writes the same build timestamp into the page and `/version.json`. The standalone `/site-update.js` checks the timestamp when a page opens, returns to the foreground, comes back from browser history, or reconnects. It also checks once a minute while the page is visible. An active video, text input or résumé download prompt defers the update.
+
+When the remote build is newer, the browser replaces the current page using a temporary `__build` query parameter to bypass the cached document. It removes the parameter once that build loads. Existing query parameters, section links and cookies stay intact.
+
 ## Academy articles
 
 The [latest articles](http://127.0.0.1:3000/#articles) view shows up to three dated summaries from each collection, with [updates](http://127.0.0.1:3000/#life) first and [technical posts](http://127.0.0.1:3000/#articles/tech) second. A collection's optional `pinnedSlug` in `app/village/articles.json` reserves the first spot in its homepage preview. The remaining spots and the full catalogs follow publication date, newest first. Entries from the same day keep their file order. Each searchable catalog lists six posts at a time.
