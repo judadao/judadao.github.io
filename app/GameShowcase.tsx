@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ChevronDown, Play } from 'lucide-react';
 import type Hls from 'hls.js';
+import { useLanguage } from './language';
 import { godotArticle } from './village/articles';
 import './game-showcase.css';
 
@@ -19,6 +20,7 @@ function levelFor(player: Hls, quality: string) {
 }
 
 function Trailer() {
+  const { t } = useLanguage();
   const media = useRef<HTMLVideoElement>(null);
   const menu = useRef<HTMLSelectElement>(null);
   const player = useRef<Hls | null>(null);
@@ -87,17 +89,19 @@ function Trailer() {
     <figure className="trailer">
       <figcaption>
         <strong>
-          Ember Souls <span>遊戲預告</span>
+          Ember Souls <span>{t('遊戲預告', 'Trailer')}</span>
         </strong>
         <label>
-          <span>{open && quality === 'auto' && resolution ? resolution + 'p' : '畫質'}</span>
+          <span>
+            {open && quality === 'auto' && resolution ? resolution + 'p' : t('畫質', 'Quality')}
+          </span>
           <select
-            aria-label="預告畫質"
+            aria-label={t('預告畫質', 'Trailer quality')}
             ref={menu}
             value={quality}
             onChange={(event) => changeQuality(event.target.value)}
           >
-            <option value="auto">自動</option>
+            <option value="auto">{t('自動', 'Auto')}</option>
             <option value="1080">1080p</option>
             <option value="720">720p</option>
           </select>
@@ -107,7 +111,7 @@ function Trailer() {
       <div className="trailer-screen">
         <video
           ref={media}
-          aria-label="Ember Souls 遊戲預告（無聲）"
+          aria-label={t('Ember Souls 遊戲預告（無聲）', 'Ember Souls trailer (silent)')}
           playsInline
           muted
           controls={open}
@@ -119,7 +123,9 @@ function Trailer() {
         {!open && (
           <button type="button" onClick={() => setState('open')}>
             <Play fill="currentColor" aria-hidden="true" />
-            {state === 'error' ? '載入失敗，重新播放' : '播放預告'}
+            {state === 'error'
+              ? t('載入失敗，重新播放', 'Playback failed. Retry')
+              : t('播放預告', 'Play trailer')}
             <time dateTime="PT89.63S">1:30</time>
           </button>
         )}
@@ -129,25 +135,20 @@ function Trailer() {
 }
 
 export default function GameShowcase({ onRead }: { onRead?: () => void }) {
+  const { t } = useLanguage();
   return (
     <div className="game-showcase">
-      <p>
-        角色握劍時，手腕翻了 180
-        度。修正這個動作的過程中，我學會把「看起來不對」拆成可以反覆驗證的步驟
-        {godotArticle && (
-          <>
-            ，並把做法整理成
-            <a
-              href={'#articles/' + godotArticle.slug}
-              aria-label="閱讀遊戲開發筆記"
-              onClick={onRead}
-            >
-              遊戲開發筆記
-            </a>
-          </>
-        )}
-        。
-      </p>
+      {godotArticle && (
+        <p>
+          <a
+            href={'#articles/' + godotArticle.slug}
+            aria-label={t('閱讀遊戲開發筆記', 'Read the game development notes')}
+            onClick={onRead}
+          >
+            {t('遊戲開發筆記', 'Game development notes')}
+          </a>
+        </p>
+      )}
       <Trailer />
     </div>
   );

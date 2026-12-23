@@ -1,6 +1,7 @@
 'use client';
 
-import { useId, useState, type ReactNode } from 'react';
+import { useLanguage } from '../language';
+import { useEffect, useId, useState, type ReactNode } from 'react';
 import {
   AnimatePresence,
   motion,
@@ -12,6 +13,8 @@ import {
 // Local, CSS-based adaptations of the four registry components listed in THIRD_PARTY.md.
 export function BlurText({ text }: { text: string }) {
   const reduced = useReducedMotion();
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
   return (
     <span aria-label={text}>
       {text.split(' ').map((word, i) => (
@@ -21,7 +24,7 @@ export function BlurText({ text }: { text: string }) {
           className="word"
           initial={false}
           animate={
-            reduced
+            mounted && reduced
               ? {}
               : {
                   filter: ['blur(5px)', 'blur(1px)', 'blur(0px)'],
@@ -49,10 +52,15 @@ export function AnimatedNav({
   current: string;
   onSelect: () => void;
 }) {
+  const { t } = useLanguage();
   const id = useId();
   const [hover, setHover] = useState('');
   return (
-    <nav aria-label="主要導覽" onMouseLeave={() => setHover('')} onBlur={() => setHover('')}>
+    <nav
+      aria-label={t('主要導覽', 'Main navigation')}
+      onMouseLeave={() => setHover('')}
+      onBlur={() => setHover('')}
+    >
       {links.map(([section, name]) => (
         <a
           key={section}
@@ -137,10 +145,11 @@ export function DirectionAwareTabs({
   onSelect: (index: number) => void;
   children: ReactNode;
 }) {
+  const { t } = useLanguage();
   const id = useId();
   return (
     <>
-      <div role="group" className="project-tabs" aria-label="專案分類">
+      <div role="group" className="project-tabs" aria-label={t('專案分類', 'Project categories')}>
         {labels.map((label, index) => (
           <button
             key={label}
@@ -176,12 +185,15 @@ export function Chapter({
   en: string;
   children: ReactNode;
 }) {
+  const { t, en: isEnglish } = useLanguage();
   return (
     <h2 className="chapter">
       <small lang="en">
-        <span aria-hidden="true">{number}</span> {en}
+        <span aria-hidden="true">{number}</span> {t(en, '')}
       </small>
-      <span className="chapter-title">{children}</span>
+      <span className="chapter-title">
+        {isEnglish ? (en === 'Writing' ? 'Latest articles' : en) : children}
+      </span>
     </h2>
   );
 }

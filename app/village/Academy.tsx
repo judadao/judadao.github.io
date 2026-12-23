@@ -1,9 +1,15 @@
+import { english, useLanguage } from '../language';
 import { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight, Clock, Pencil, Pin, Plus, Search } from 'lucide-react';
 import SchedulingDemo from './SchedulingDemo';
+import MqttResults from '../MqttResults';
 import {
   articles,
   collections,
+  categoryName,
+  sourceName,
+  collectionName,
+  englishArticle,
   collectionPath,
   illustrations,
   type Article,
@@ -11,15 +17,16 @@ import {
 } from './articles';
 
 function ArticleFigures({ slug }: { slug: string }) {
+  const { t, en } = useLanguage();
   const [selected, setSelected] = useState(0);
-  const items = illustrations[slug];
+  const items = illustrations[en ? 'en' : 'zh'][slug];
   if (!items?.length) return null;
   const item = items[selected];
   const url = '/assets/articles/' + item.file;
   return (
     <figure className="article-figures">
       {items.length > 1 && (
-        <div role="group" aria-label="切換圖片">
+        <div role="group" aria-label={t('切換圖片', 'Choose image')}>
           {items.map(({ label }, index) => (
             <button
               key={label}
@@ -35,14 +42,17 @@ function ArticleFigures({ slug }: { slug: string }) {
         href={url}
         target="_blank"
         rel="noopener"
-        aria-label={'放大查看' + item.label + '（另開分頁）'}
+        aria-label={t(
+          '放大查看' + item.label + '（另開分頁）',
+          'Enlarge ' + item.label + ' (new tab)',
+        )}
       >
         <img src={url} width={item.width} height={item.height} alt={item.caption} loading="lazy" />
       </a>
       <figcaption aria-live="polite">
         {item.caption}{' '}
         <a href={url} target="_blank" rel="noopener">
-          查看原圖
+          {t('查看原圖', 'Full size')}
         </a>
       </figcaption>
     </figure>
@@ -51,6 +61,7 @@ function ArticleFigures({ slug }: { slug: string }) {
 
 const pageSize = 6;
 function EditorLink({ article, collection }: { article?: Article; collection: Collection }) {
+  const { t } = useLanguage();
   const [local, setLocal] = useState(false);
   useEffect(() => {
     setLocal(['127.0.0.1', 'localhost', '[::1]'].includes(location.hostname));
@@ -67,66 +78,86 @@ function EditorLink({ article, collection }: { article?: Article; collection: Co
       href={'http://127.0.0.1:3001/?' + params}
     >
       {article ? <Pencil /> : <Plus />}
-      {article ? '編輯文章' : '新增文章'}
+      {article ? t('編輯文章', 'Edit Chinese original') : t('新增文章', 'New Chinese post')}
     </a>
   );
 }
 const normalize = (text: string) => text.normalize('NFKC').toLowerCase().replace(/\s+/g, '');
 
-const catalog = articles.map((article) => ({
-  article,
-  searchText: normalize([article.title, ...article.categories, article.summary].join(' ')),
-}));
+const catalog = articles.map((article) => {
+  const translation = englishArticle(article);
+  const fields = [
+    article.title,
+    article.summary,
+    translation.title,
+    translation.summary,
+    ...article.categories.flatMap((label) => [label, categoryName(label, english)]),
+  ];
+  return { article, searchText: normalize(fields.join(' ')) };
+});
 
 function ArticleInfo({ article }: { article: Article }) {
-  const characters = article.sections.reduce(
-    (count, section) => count + section.paragraphs.join('').length,
-    0,
+  const { t, en } = useLanguage();
+  const text = article.sections.flatMap((section) => section.paragraphs).join(' ');
+  const minutes = Math.max(
+    1,
+    Math.ceil(en ? text.split(/\s+/).length / 200 : text.length / 400),
   );
   return (
     <div className="article-info">
-      <time dateTime={article.publishedAt} aria-label={'發文日期 ' + article.publishedAt}>
+      <time
+        dateTime={article.publishedAt}
+        aria-label={t('發文日期 ', 'Published ') + article.publishedAt}
+      >
         {article.publishedAt.replaceAll('-', '.')}
       </time>
-      <span>{article.categories.join(' · ')}</span>
+      <span>{article.categories.map((label) => categoryName(label, t)).join(' · ')}</span>
       <small>
-        <Clock /> 約 {Math.max(1, Math.ceil(characters / 400))} 分鐘
+        <Clock /> {t(`約 ${minutes} 分鐘`, `${minutes} min read`)}
       </small>
     </div>
   );
 }
 
 function ArticleList({ items, previewFor }: { items: Article[]; previewFor?: Collection }) {
+  const { t, en } = useLanguage();
   const Title = previewFor ? 'h4' : 'h3';
   return (
     <ul className="article-list">
-      {items.map((entry) => (
-        <li key={entry.slug}>
-          <article>
-            {previewFor ? (
-              <time className="latest-date" dateTime={entry.publishedAt}>
-                {entry.publishedAt.replaceAll('-', '.')}
-              </time>
-            ) : (
-              <ArticleInfo article={entry} />
-            )}
-            <Title>
-              {entry.slug === previewFor?.pinnedSlug && (
-                <Pin className="article-pin" role="img" aria-label="置頂" />
+      {items.map((raw) => {
+        const entry = en ? englishArticle(raw) : raw;
+        return (
+          <li key={entry.slug}>
+            <article>
+              {previewFor ? (
+                <time className="latest-date" dateTime={entry.publishedAt}>
+                  {entry.publishedAt.replaceAll('-', '.')}
+                </time>
+              ) : (
+                <ArticleInfo article={entry} />
               )}
-              <a href={'#articles/' + entry.slug} aria-label={'閱讀全文 · ' + entry.title}>
-                {entry.title}
-              </a>
-            </Title>
-            <p>{entry.summary}</p>
-          </article>
-        </li>
-      ))}
+              <Title>
+                {entry.slug === previewFor?.pinnedSlug && (
+                  <Pin className="article-pin" role="img" aria-label={t('置頂', 'Pinned')} />
+                )}
+                <a
+                  href={'#articles/' + entry.slug}
+                  aria-label={t('閱讀全文 · ', 'Read article · ') + entry.title}
+                >
+                  {entry.title}
+                </a>
+              </Title>
+              <p>{entry.summary}</p>
+            </article>
+          </li>
+        );
+      })}
     </ul>
   );
 }
 
 export function LatestArticles() {
+  const { t } = useLanguage();
   return (
     <div className="catalog latest">
       {collections.map((collection) => {
@@ -135,20 +166,30 @@ export function LatestArticles() {
         if (pinnedIndex > 0) items.unshift(...items.splice(pinnedIndex, 1));
         const url = collectionPath(collection.id);
         return (
-          <section key={collection.id} data-collection={collection.id} aria-label={collection.name}>
+          <section
+            key={collection.id}
+            data-collection={collection.id}
+            aria-label={collectionName(collection, t)}
+          >
             <div className="latest-tools">
               <h3>
-                <a href={url}>{collection.name}</a>
+                <a href={url}>{collectionName(collection, t)}</a>
               </h3>
               {process.env.NODE_ENV === 'development' && <EditorLink collection={collection} />}
-              <a href={url} className="reading-link" aria-label={'查看全部' + collection.name}>
-                查看全部 <ArrowRight />
+              <a
+                href={url}
+                className="reading-link"
+                aria-label={t('查看全部', 'View all ') + collectionName(collection, t)}
+              >
+                {t('查看全部', 'View all')} <ArrowRight />
               </a>
             </div>
             {items.length ? (
               <ArticleList items={items.slice(0, 3)} previewFor={collection} />
             ) : (
-              <p className="empty-catalog">目前還沒有{collection.name}。</p>
+              <p className="empty-catalog">
+                {t('目前還沒有' + collection.name + '。', 'No articles yet.')}
+              </p>
             )}
           </section>
         );
@@ -166,6 +207,7 @@ export function Academy({
   collection: Collection;
   inVillage?: boolean;
 }) {
+  const { t, en } = useLanguage();
   const Title = inVillage ? 'h3' : 'h1';
   const Subtitle = inVillage ? 'h4' : 'h2';
   const [filter, setFilter] = useState('全部');
@@ -192,17 +234,17 @@ export function Academy({
     }
 
     return (
-      <section className="catalog" aria-label="文章目錄">
+      <section className="catalog" aria-label={t('文章目錄', 'Article catalog')}>
         <div className="catalog-tools">
-          <nav className="collections" aria-label="文章類型">
-            <a href="#articles">最新文章</a>
+          <nav className="collections" aria-label={t('文章類型', 'Collections')}>
+            <a href="#articles">{t('最新文章', 'Latest')}</a>
             {collections.map((item) => (
               <a
                 key={item.id}
                 href={collectionPath(item.id)}
                 aria-current={item.id === collection.id ? 'page' : undefined}
               >
-                {item.name}
+                {collectionName(item, t)}
               </a>
             ))}
           </nav>
@@ -210,8 +252,8 @@ export function Academy({
             <Search />
             <input
               type="search"
-              aria-label="搜尋文章"
-              placeholder="搜尋標題、分類或摘要"
+              aria-label={t('搜尋文章', 'Search articles')}
+              placeholder={t('搜尋標題、分類或摘要', 'Search titles, tags, summaries')}
               value={query}
               onChange={(event) => {
                 setQuery(event.target.value);
@@ -227,36 +269,49 @@ export function Academy({
           </label>
         </div>
         <div className="catalog-controls">
-          <div className="article-filters" role="group" aria-label="文章分類">
+          <div
+            className="article-filters"
+            role="group"
+            aria-label={t('文章分類', 'Article categories')}
+          >
             {filters.map((category) => (
               <button
-                key={category}
+                key={categoryName(category, t)}
                 aria-pressed={filter === category}
                 onClick={() => {
                   setFilter(category);
                   setLimit(pageSize);
                 }}
               >
-                {category}
+                {categoryName(category, t)}
                 <small aria-hidden="true">{resultsFor(category).length}</small>
               </button>
             ))}
           </div>
-          <span role="status">共 {results.length} 篇</span>
+          <span role="status">
+            {t(
+              `共 ${results.length} 篇`,
+              `${results.length} ${results.length === 1 ? 'article' : 'articles'}`,
+            )}
+          </span>
           {process.env.NODE_ENV === 'development' && <EditorLink collection={collection} />}
         </div>
         {results.length === 0 ? (
           <div className="empty-catalog">
             <p>
-              {keyword
-                ? '找不到符合搜尋條件的文章。'
-                : filter === '全部'
-                  ? '目前還沒有' + collection.name + '。'
-                  : '目前還沒有「' + filter + '」相關文章。'}
+              {en
+                ? keyword
+                  ? 'No matching articles.'
+                  : 'No articles yet.'
+                : keyword
+                  ? '找不到符合搜尋條件的文章。'
+                  : filter === '全部'
+                    ? '目前還沒有' + collectionName(collection, t) + '。'
+                    : '目前還沒有「' + filter + '」相關文章。'}
             </p>
             {(keyword || filter !== '全部') && (
               <button className="reading-link" onClick={reset}>
-                查看全部文章 <ArrowRight />
+                {t('查看全部文章', 'Show all articles')} <ArrowRight />
               </button>
             )}
           </div>
@@ -265,18 +320,23 @@ export function Academy({
         )}
         {results.length > limit && (
           <button className="more-articles" onClick={() => setLimit(limit + pageSize)}>
-            顯示更多文章（尚有 {results.length - limit} 篇）
+            {t(
+              `顯示更多文章（尚有 ${results.length - limit} 篇）`,
+              `Show more (${results.length - limit} left)`,
+            )}
           </button>
         )}
       </section>
     );
   }
 
+  if (en) article = englishArticle(article);
   return (
     <article className="essay">
       <div className="essay-tools">
         <a className="reading-link" href={collectionPath(collection.id)}>
-          <ArrowLeft /> 所有{collection.name}
+          <ArrowLeft /> {t('所有', 'All ')}
+          {collectionName(collection, t)}
         </a>
         {process.env.NODE_ENV === 'development' && (
           <EditorLink article={article} collection={collection} />
@@ -300,21 +360,23 @@ export function Academy({
         </section>
       ))}
       <ArticleFigures key={article.slug} slug={article.slug} />
+      {article.slug === 'mqtt-broker-mesh' && <MqttResults />}
       {article.links?.length ? (
-        <nav className="article-links" aria-label="相關連結">
+        <nav className="article-links" aria-label={t('相關連結', 'Related links')}>
           {article.links.map(({ url, label }) => (
             <a key={url} href={url} target="_blank" rel="noopener noreferrer">
-              {label}
+              {sourceName(label, t)}
             </a>
           ))}
         </nav>
       ) : null}
       <footer>
         <a className="reading-link" href={collectionPath(collection.id)}>
-          <ArrowLeft /> 回文章目錄
+          <ArrowLeft /> {t('回文章目錄', 'Back to articles')}
         </a>
         <a className="reading-link" href={inVillage ? '#projects' : '#projects/company'}>
-          {inVillage ? '前往冒險公會' : '查看公司專案'} <ArrowRight />
+          {inVillage ? t('前往冒險公會', 'Visit the guild') : t('查看公司專案', 'Company projects')}{' '}
+          <ArrowRight />
         </a>
       </footer>
     </article>

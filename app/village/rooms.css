@@ -311,10 +311,10 @@
   }
   .technologies {
     font-size: inherit;
-    gap: 0.42em;
+    gap: 0.34em;
   }
   .technologies li {
-    font-size: min(0.92em, 1.96cqi);
+    font-size: min(0.92em, 1.92cqi);
   }
 }
 .technologies li {
@@ -331,7 +331,7 @@
 }
 @container (max-width: 400px) {
   .technologies, .technologies li {
-    gap: .32em;
+    gap: .24em;
   }
 }
 .technologies li + li::before {

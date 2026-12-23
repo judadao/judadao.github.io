@@ -12,30 +12,27 @@ import {
   Swords,
   Backpack,
 } from 'lucide-react';
-import {
-  company,
-  game,
-  moxaPeriod,
-  mqtt,
-  mqttLinks,
-  rostarly,
-  skillGroups,
-  type Project,
-} from '../profile';
+import { useProfile, mqttLinks, type Project } from '../profile';
+import { useLanguage, LanguageSwitch } from '../language';
 import SchedulingDemo from './SchedulingDemo';
+import MqttResults from '../MqttResults';
+import SkillExamples from '../SkillExamples';
+import ProjectScope from '../ProjectScope';
 import GameShowcase from '../GameShowcase';
 import Scene from './Scene';
 import { Academy, LatestArticles } from './Academy';
 import { articles, collections } from './articles';
-import { ExitVillage, stops, type Building } from './Adventure';
+import { ExitVillage, useStops, type Building } from './Adventure';
 
 const destinations = {
-  guild: { path: '#projects', heading: '公會作品集' },
-  armory: { path: '#skills', heading: '鍛造坊技能樹' },
-  academy: { path: '#articles', heading: '技術卷宗' },
+  guild: { path: '#projects', heading: '公會作品集', en: 'Guild projects' },
+  armory: { path: '#skills', heading: '鍛造坊技能樹', en: 'Skill tree' },
+  academy: { path: '#articles', heading: '技術卷宗', en: 'Technical articles' },
 } as const;
 
 function Skills() {
+  const { t } = useLanguage();
+  const { skillGroups } = useProfile();
   return (
     <>
       {skillGroups.map(({ name, period, items }) => (
@@ -45,18 +42,22 @@ function Skills() {
             {period && <small> {period}</small>}
           </h3>
           <div className="expertise">
-            {items.map(({ title, icon: Icon, tools, detail }) => (
+            {items.map(({ title, icon: Icon, tools, detail, listLabel, examples }) => (
               <article key={title}>
                 <h4>
                   <Icon />
                   {title}
                 </h4>
-                <ul className="technologies" aria-label={title + '相關技術'}>
+                <ul className="technologies" aria-label={listLabel ?? t(title + '相關技術', title + ' tools')}>
                   {tools.map((tool) => (
                     <li key={tool}>{tool}</li>
                   ))}
                 </ul>
                 <p>{detail}</p>
+                <details className="skill-cases">
+                  <summary>{t('應用實例', 'Examples')}</summary>
+                  <SkillExamples examples={examples} />
+                </details>
               </article>
             ))}
           </div>
@@ -66,16 +67,26 @@ function Skills() {
   );
 }
 
-const companyWorks = [
-  { project: company[0], name: '通訊模組', skill: '效能調校' },
-  { project: company[1], name: '韌體維護', skill: '根因分析' },
-  { project: company[2], name: '研發盛會', skill: '團隊領導' },
-];
-const personalWorks = [
-  { project: mqtt, name: 'MQTT Mesh', skill: '容錯設計' },
-  { project: rostarly, name: 'Rostarly', skill: '排班演算法' },
-  { project: game, name: 'Ember Souls', skill: 'AI 工具整合' },
-];
+function useWorks(side: boolean) {
+  const { t } = useLanguage();
+  const { company, mqtt, rostarly, game } = useProfile();
+  const companyWorks = [
+    {
+      project: company[0],
+      name: t('新產品研發', 'New products'),
+      skill: t('架構設計', 'Architecture'),
+    },
+    { project: company[1], name: t('維護與客製', 'Support'), skill: t('問題分析', 'Diagnosis') },
+    { project: company[2], name: t('研發盛會', 'Festival'), skill: t('團隊領導', 'Leadership') },
+  ];
+  const personalWorks = [
+    { project: mqtt, name: 'MQTT Mesh', skill: t('容錯設計', 'Failover') },
+    { project: rostarly, name: 'Rostarly', skill: t('排班演算法', 'Scheduling') },
+    { project: game, name: 'Ember Souls', skill: t('AI 工具整合', 'AI tools') },
+  ];
+
+  return side ? personalWorks : companyWorks;
+}
 
 function jumpTo(id: string) {
   const target = document.getElementById(id);
@@ -88,7 +99,9 @@ function jumpTo(id: string) {
 }
 
 function ProjectEntry({ project, index }: { project: Project; index: number }) {
-  const { title, icon: Icon, overview, responsibilities } = project;
+  const { t } = useLanguage();
+  const { mqtt, game, rostarly } = useProfile();
+  const { title, icon: Icon, overview } = project;
   return (
     <article id={`work-${index}`} tabIndex={-1} aria-labelledby={`title-${index}`}>
       <Icon className="entry-icon" />
@@ -97,14 +110,7 @@ function ProjectEntry({ project, index }: { project: Project; index: number }) {
           {title}
         </h3>
         <p className="overview">{overview}</p>
-        <dl className="responsibilities">
-          {responsibilities.map(([label, description]) => (
-            <div key={label}>
-              <dt>{label}</dt>
-              <dd>{description}</dd>
-            </div>
-          ))}
-        </dl>
+        <ProjectScope project={project} inVillage />
         {project === mqtt && (
           <div className="sources">
             <a target="_blank" rel="noopener" href={mqttLinks.github}>
@@ -115,10 +121,11 @@ function ProjectEntry({ project, index }: { project: Project; index: number }) {
             </a>
           </div>
         )}
+        {project === mqtt && <MqttResults />}
         {project === rostarly && <SchedulingDemo />}
         {project === game && <GameShowcase />}
         <button className="index-return" onClick={() => jumpTo(`bookmark-${index}`)}>
-          <ArrowUp /> 回到書籤
+          <ArrowUp /> {t('回到書籤', 'Bookmarks')}
         </button>
       </div>
     </article>
@@ -126,7 +133,9 @@ function ProjectEntry({ project, index }: { project: Project; index: number }) {
 }
 
 function Projects({ side, onSelect }: { side: boolean; onSelect: (side: boolean) => void }) {
-  const works = side ? personalWorks : companyWorks;
+  const { t } = useLanguage();
+  const { moxaPeriod } = useProfile();
+  const works = useWorks(side);
   const panel = useRef<HTMLDivElement>(null);
   const [panelTop, setPanelTop] = useState<number>();
 
@@ -144,14 +153,14 @@ function Projects({ side, onSelect }: { side: boolean; onSelect: (side: boolean)
   return (
     <>
       <div className="project-nav">
-        <div className="categories" role="group" aria-label="專案分類">
+        <div className="categories" role="group" aria-label={t('專案分類', 'Project categories')}>
           <button aria-pressed={!side} onClick={() => selectProject(false)}>
             <ScrollText />
-            公會製作
+            {t('公會製作', 'Guild')}
           </button>
           <button aria-pressed={side} onClick={() => selectProject(true)}>
             <Compass />
-            個人創作
+            {t('個人創作', 'Personal')}
           </button>
         </div>
         {!side && (
@@ -169,7 +178,7 @@ function Projects({ side, onSelect }: { side: boolean; onSelect: (side: boolean)
             panelTop === undefined ? undefined : `calc(100dvh - ${panelTop}px - var(--end-pad))`,
         }}
       >
-        <nav className="bookmarks" aria-label="作品書籤">
+        <nav className="bookmarks" aria-label={t('作品書籤', 'Project bookmarks')}>
           {works.map(({ project, name, skill }, index) => (
             <button
               key={name}
@@ -209,6 +218,8 @@ function getBuilding(hash: string): Building | undefined {
 }
 
 export function useBuilding(showProfile: () => void) {
+  const { t } = useLanguage();
+  const stops = useStops();
   const ref = useRef<HTMLDialogElement>(null);
   const entrance = useRef<HTMLButtonElement | null>(null);
   const [route, setRoute] = useState('');
@@ -259,7 +270,7 @@ export function useBuilding(showProfile: () => void) {
     }
     if (!dialog.open) dialog.showModal();
     dialog.scrollTop = 0;
-    dialog.querySelector('button')?.focus({ preventScroll: true });
+    dialog.querySelector<HTMLButtonElement>('.room-nav button')?.focus({ preventScroll: true });
   }, [building, article, collection, latest]);
 
   // Clear the route with the user's action, before a delayed native close event
@@ -284,11 +295,11 @@ export function useBuilding(showProfile: () => void) {
     <>
       {building === 'academy' && (
         <a className="room-link" href="#skills">
-          鍛造坊 <ArrowRight />
+          {t('鍛造坊', 'Forge')} <ArrowRight />
         </a>
       )}
       <a className="room-link" href={building === 'guild' ? '#skills' : '#projects'}>
-        {building === 'guild' ? '鍛造坊' : '冒險公會'}
+        {building === 'guild' ? t('鍛造坊', 'Forge') : t('冒險公會', 'Guild')}
         <ArrowRight />
       </a>
     </>
@@ -320,24 +331,29 @@ export function useBuilding(showProfile: () => void) {
         <div className="interior">
           <div className="room-view">
             <div className="room-caption">
-              <span>楓葉鎮 · {stop?.name}</span>
-              <ExitVillage />
+              <span>
+                {t('楓葉鎮', 'Maple Town')} · {stop?.name}
+              </span>
+              <div className="room-actions">
+                <ExitVillage />
+                <LanguageSwitch />
+              </div>
             </div>
             <Scene room={building} key={building} />
           </div>
-          <nav className="room-nav" aria-label="返回與角色狀態">
+          <nav className="room-nav" aria-label={t('返回與角色狀態', 'Room navigation')}>
             <button onClick={() => leave()}>
               <ArrowLeft />
-              返回鎮上
+              {t('返回鎮上', 'Town')}
             </button>
             <button onClick={() => leave(true)}>
               <Backpack />
-              角色狀態
+              {t('角色狀態', 'Status')}
             </button>
             {building !== 'academy' && (
               <a className="room-link catalog-link" href="#articles/tech">
                 <BookOpen />
-                藏書塔
+                {t('藏書塔', 'Library')}
               </a>
             )}
             {switchRoom}
@@ -347,10 +363,10 @@ export function useBuilding(showProfile: () => void) {
               <HeadingIcon className="chapter-mark" />
               <h2 id="room-title">
                 {latest
-                  ? '藏書塔手札'
+                  ? t('藏書塔手札', 'Latest articles')
                   : collection.id === 'life'
-                    ? '旅途日誌'
-                    : destinations[building].heading}
+                    ? t('旅途日誌', 'Travel journal')
+                    : t(destinations[building].heading, destinations[building].en)}
               </h2>
               {switchRoom}
             </header>

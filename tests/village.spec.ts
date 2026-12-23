@@ -15,7 +15,7 @@ for (const [width, height] of [
     await expect(index).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
     for (const [group, skills] of [
-      ['公會製作', ['效能調校', '根因分析', '團隊領導']],
+      ['公會製作', ['架構設計', '問題分析', '團隊領導']],
       ['個人創作', ['容錯設計', '排班演算法', 'AI 工具整合']],
     ] as const) {
       await room.getByRole('button', { name: group }).click();
@@ -53,7 +53,7 @@ test('street and status shortcuts keep focus on the current destination', async 
   await expect(street.locator('.personal')).toBeFocused();
   await page.keyboard.press('End');
   await page.keyboard.press('Enter');
-  const prompt = page.getByRole('dialog', { name: '是否下載履歷？' });
+  const prompt = page.getByRole('dialog', { name: '下載履歷' });
   await expect(prompt.getByRole('button', { name: '取消' })).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(street.locator('.resume')).toBeFocused();

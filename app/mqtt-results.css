@@ -1,0 +1,17 @@
+.mqtt-results {
+  margin-top: 1.4em;
+  padding-block: 1em;
+  border-block: 1px solid var(--line, var(--rule));
+  font-size: .94em;
+  line-height: 1.65;
+  font-variant-numeric: tabular-nums;
+}
+.site .mqtt-results h4, #village .mqtt-results h4 { margin: 0; font-size: 1.15em; }
+.site .mqtt-results p, #village .mqtt-results p { margin: .7em 0; line-height: 1.7; }
+.mqtt-results table { width: 100%; border-collapse: collapse; margin-block: 1.15em; }
+.mqtt-results caption { text-align: left; font-weight: 650; margin-bottom: .4em; }
+.mqtt-results :is(th,td) { text-align: right; padding: .6em .35em; border-bottom: 1px solid var(--line, var(--rule)); }
+.mqtt-results th:first-child { text-align: left; }
+.mqtt-results td:last-child { color: var(--accent, var(--primary)); font-weight: 700; }
+.site .mqtt-results a, #village .mqtt-results a { text-decoration: underline; text-underline-offset: .25em; color: var(--accent, var(--primary)); }
+@media (max-width: 480px) { .mqtt-results table { font-size: 13px; } }

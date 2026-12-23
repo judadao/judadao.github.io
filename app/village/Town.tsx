@@ -1,6 +1,7 @@
 import type { CSSProperties, KeyboardEvent } from 'react';
 import { Backpack, ChevronUp } from 'lucide-react';
-import { ExitVillage, stops, type Building } from './Adventure';
+import { useLanguage, LanguageSwitch } from '../language';
+import { ExitVillage, useStops, type Building } from './Adventure';
 
 type TownProps = {
   paused: boolean;
@@ -9,9 +10,6 @@ type TownProps = {
   showProfile: () => void;
   showResume: () => void;
 };
-
-// Each block occupies its slice of one continuous street. On phones they stack.
-const districts = [stops.slice(0, 2), stops.slice(2, 3), stops.slice(3)];
 
 function StatusPointer() {
   return (
@@ -94,11 +92,19 @@ export default function Town({
   showResume,
   showStatusHint,
 }: TownProps) {
+  const { t } = useLanguage();
+  const stops = useStops();
+  const districts = [stops.slice(0, 2), stops.slice(2, 3), stops.slice(3)];
   return (
-    <nav className="street" aria-label="探索楓葉鎮" inert={paused} aria-hidden={paused}>
+    <nav
+      className="street"
+      aria-label={t('探索楓葉鎮', 'Explore Maple Town')}
+      inert={paused}
+      aria-hidden={paused}
+    >
       <div className="town-heading">
         <small lang="en">Ember Souls</small>
-        <strong>楓葉鎮</strong>
+        <strong>{t('楓葉鎮', 'Maple Town')}</strong>
       </div>
       <div className="town-tools">
         <button
@@ -107,15 +113,17 @@ export default function Town({
           aria-controls="status"
           aria-haspopup="dialog"
           aria-keyshortcuts="B"
-          aria-label="角色狀態"
+          aria-label={t('角色狀態', 'Character status')}
         >
           <Backpack />
           <span>
-            <span className="pack-prefix">角色</span>狀態
+            <span className="pack-prefix">{t('角色', '')}</span>
+            {t('狀態', 'Status')}
           </span>
           <kbd>B</kbd>
           {showStatusHint && <StatusPointer />}
         </button>
+        <LanguageSwitch />
         <ExitVillage />
       </div>
       <div className="districts" onKeyDown={moveFocus}>
@@ -126,7 +134,7 @@ export default function Town({
               <span className="moonlight">{index < 2 && <PortalFlame row={index} />}</span>
               {index === 0 && (
                 <span className="windmill">
-                  <img src="/assets/ember/sails.png" alt="" draggable={false} />
+                  <img src="/assets/optimized/sails.webp" alt="" draggable={false} />
                 </span>
               )}
             </div>

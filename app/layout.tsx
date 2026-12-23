@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import './globals.css';
 import SiteUpdate from './SiteUpdate';
-import ThemeRegistry from './theme';
 
 export const metadata: Metadata = {
   title: '朱達道 Harry Ju — Embedded Software Engineer',
@@ -20,9 +19,7 @@ export default function RootLayout({
           <SiteUpdate build={process.env.SITE_BUILD} />
         )}
       </head>
-      <body>
-        <ThemeRegistry>{children}</ThemeRegistry>
-      </body>
+      <body>{children}</body>
     </html>
   );
 }

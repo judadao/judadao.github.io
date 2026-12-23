@@ -23,7 +23,7 @@ test('character sheet shows the portrait, summary, education and skills', async 
     'Coding +1',
     '電影鑑賞中',
   ]);
-  await expect(page.getByText('Modbus TCP / MQTT / SNMP')).toBeVisible();
+  await expect(page.getByText('Modbus TCP / MQTT / SNMP / RESTful API')).toBeVisible();
   const photo = page.getByAltText('朱達道 Harry Ju 的照片');
   await expect(photo).toHaveAttribute('src', '/assets/profile.png');
   await expect(photo).toHaveJSProperty('naturalWidth', 1536);
@@ -63,10 +63,16 @@ test('opens skill details and closes the weapon shop', async ({ page }) => {
   const work = dialog.getByRole('region', { name: 'Moxa' });
   await expect(
     work.getByRole('list', { name: '工業通訊協定相關技術' }).getByRole('listitem'),
-  ).toHaveText(['Modbus TCP', 'MQTT', 'SNMP']);
+  ).toHaveText(['Modbus TCP', 'MQTT', 'SNMP', 'RESTful API']);
+  const build = work.getByRole('article').filter({ hasText: '開發、測試與驗證' });
+  await expect(build.locator('.technologies li')).toHaveText(['CI/CD', 'Docker', 'YAML']);
+  await build.locator('summary').click();
+  await expect(build.locator('.skill-examples li')).toHaveCount(3);
+  await expect(build.locator('.skill-examples')).toContainText(/重跑單元測試.*MCP 串接測試工具/);
+  await expect(build.locator('.skill-examples')).toBeVisible();
   await expect(work.getByText(/高速傳輸需求.*執行緒/)).toBeVisible();
-  const independent = dialog.getByRole('region', { name: '學術研究與自主開發' });
-  await expect(independent.getByText(/在 ESP32 上開發/)).toBeVisible();
+  const independent = dialog.getByRole('region', { name: '學術研究' });
+  await expect(work.getByText(/PM.*前端.*QA.*驗收條件.*交付時程/)).toBeVisible();
   await expect(independent.getByText(/低資源語音辨識/)).toBeVisible();
   await dialog.getByRole('button', { name: '返回鎮上' }).click();
   await expect(dialog).not.toBeVisible();
@@ -77,34 +83,65 @@ test('checkpoint downloads the resume and profile opens the PDF', async ({ page,
   await page.locator('.pack').click();
   await page.getByRole('button', { name: '收起角色狀態' }).click();
   await page.getByRole('button', { name: /下載履歷/ }).click();
-  const prompt = page.getByRole('dialog', { name: '是否下載履歷？' });
+  const prompt = page.getByRole('dialog', { name: '下載履歷' });
   await expect(prompt).toBeVisible();
-  const downloadResume = prompt.getByRole('link', { name: '確認下載' });
-  await expect(downloadResume).toHaveAttribute('href', '/assets/English_CV.pdf');
-  await expect(downloadResume).toHaveAttribute('download', 'Harry_Ju_Resume.pdf');
+  await expect(prompt.getByRole('link')).toHaveCount(2);
   const pending = page.waitForEvent('download');
-  await downloadResume.click();
-  expect((await pending).suggestedFilename()).toMatch(/^(Harry_Ju_Resume|English_CV)\.pdf$/);
+  await prompt.getByRole('link', { name: '下載中文版' }).click();
+  const download = await pending;
+  expect(download.suggestedFilename()).toBe('Harry_Ju_Resume_ZH.pdf');
+  expect(readFileSync(await download.path()).equals(readFileSync('public/assets/Chinese_CV.pdf'))).toBe(true);
   await expect(prompt).toBeHidden();
   await expect(page).toHaveURL(/\/rpg$/);
   await page.getByRole('button', { name: /角色狀態/ }).click();
   const viewResume = page.locator('#status').getByRole('link', { name: '預覽通行證' });
-  await expect(viewResume).toHaveAttribute('href', '/assets/English_CV.pdf');
+  await expect(viewResume).toHaveAttribute('href', '/assets/Chinese_CV.pdf');
   await expect(viewResume).toHaveAttribute('target', '_blank');
-  const pdfResponse = await request.get('/assets/English_CV.pdf');
+  const pdfResponse = await request.get('/assets/Chinese_CV.pdf');
   expect(pdfResponse.ok()).toBeTruthy();
   expect(pdfResponse.headers()['content-type']).toContain('pdf');
-  expect((await pdfResponse.body()).length).toBeGreaterThan(50000);
+  expect((await pdfResponse.body()).equals(readFileSync('public/assets/Chinese_CV.pdf'))).toBe(true);
 });
 
 test('print resume route renders the PDF source layout', async ({ page }) => {
   await page.goto('/resume', { waitUntil: 'domcontentloaded' });
 
   await expect(page.getByRole('heading', { name: /Ju Ta Tao/i })).toBeVisible();
-  await expect(page.getByRole('heading', { name: /Work Experience/i })).toBeVisible();
-  await expect(page.getByRole('heading', { name: /Skills/i })).toBeVisible();
-  await expect(page.getByRole('heading', { name: /Education/i })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Projects' })).toHaveCount(0);
+  for (const route of ['/resume', '/resume/zh']) {
+    await page.goto(route);
+    const cv = page.locator('.cv');
+    const sheets = cv.locator('.cv-page');
+    await expect(sheets).toHaveCount(2);
+    const experience = sheets.first();
+    const projects = sheets.last();
+    await expect(experience.locator('section > h2')).toHaveText(
+      route === '/resume'
+        ? ['Technical skills', 'Education', 'Work experience']
+        : ['技術專長', '學歷', '工作經歷'],
+    );
+    await expect(experience).toContainText('Moxa Inc.');
+    await expect(experience.locator('.cv-example')).not.toContainText(/Zephyr|加密|encrypted/i);
+    await expect(experience.locator('.cv-example')).toContainText(/長時間高負載|sustained load/);
+    await expect(experience.locator('.cv-school')).toHaveText([
+      /AI.*PyTorch/,
+      /TensorFlow/,
+    ]);
+    await expect(experience).not.toContainText(/MQTT Broker Mesh|Rostarly/);
+    await expect(projects).toContainText('MQTT Broker Mesh');
+    await expect(projects).toContainText('99.94%');
+    await expect(projects).toContainText('Rostarly');
+    await expect(projects.locator('.cv-academic strong')).toHaveText([
+      /國立中正大學.*碩士研究|National Chung Cheng University.*Master’s research/,
+      /長庚大學.*大學畢業專題|Chang Gung University.*Undergraduate capstone/,
+    ]);
+    await expect(cv).not.toContainText(/RPG|Ember Souls|遊戲|Django/i);
+    await expect(experience.locator('.cv-skills')).toContainText('Modbus TCP / MQTT / SNMP / RESTful API');
+    await expect(experience.locator('.cv-skills')).toContainText('CI/CD / Docker / YAML');
+    await expect(experience).toContainText('GitLab CI/CD');
+    await expect(experience).toContainText(/開發單元測試.*AI|Develop unit tests.*AI/);
+    await page.evaluate(() => document.fonts.ready);
+    expect(await sheets.evaluateAll(pages => pages.every(p => p.scrollHeight <= 1123))).toBe(true);
+  }
 });
 
 test('project links open the expected external targets', async ({ page }) => {
@@ -116,54 +153,53 @@ test('project links open the expected external targets', async ({ page }) => {
   const projects = page.getByRole('dialog', { name: '公會作品集' });
   await expect(projects.locator('h3 + p.overview')).toHaveCount(3);
   await expect(projects.getByRole('heading', { level: 3 })).toHaveText([
-    '新產品開發｜通訊協定模組',
-    '既有產品維護｜問題排查與韌體更新',
+    '新產品研發｜工業通訊架構與產品整合',
+    '既有產品維護｜技術決策與客製化交付',
     'Moxa RD Festival｜年度研發研討會總召',
   ]);
-  const design = projects.getByRole('article').filter({ hasText: '新產品開發' });
+  const design = projects.getByRole('article').filter({ hasText: '新產品研發' });
+
   await expect(design.locator('.overview')).toContainText(
-    /部分通訊協定.*規格設計.*韌體實作.*整合測試/,
+    /通訊協定模組負責人.*架構決策.*規格制定.*交付時程/,
   );
   await expect(design.getByRole('term')).toHaveText([
-    '模組設計',
-    '規格制定',
-    '效能調校',
-    '跨組協作',
-    '穩定性驗證',
+    '產品規格',
+    '系統架構',
+    '韌體開發',
+    '跨組協調',
+    '整合驗證',
   ]);
   await expect(design.getByRole('definition')).toHaveText([
-    /協定模組.*應用層.*介面/,
-    /訊息格式.*傳輸流程.*異常處理/,
-    /執行緒分工.*等待時間/,
-    /前端.*QA.*協調.*測試資源.*時程/,
+    /PM.*設備組合.*異常處理.*驗收條件/,
+    /Modbus.*效能.*資源用量.*應用層.*介面/,
+    /CPU.*記憶體.*執行緒分工.*回應時間/,
+    /PM.*前端.*QA.*協調.*測試資源.*時程/,
     /高負載.*回歸測試/,
+  ]);
+  await expect(design.locator('.project-examples p')).toHaveText([
+    /嵌入式系統.*高速傳輸.*執行緒.*記憶體峰值.*穩定性/,
   ]);
   const maintenance = projects.getByRole('article').filter({ hasText: '既有產品維護' });
   await expect(maintenance.locator('.overview')).toContainText(
-    /客戶.*舊機種.*硬體限制.*韌體.*穩定性/,
+    /客戶問題分析.*客製化開發.*原始設計.*交付時程.*穩定性/,
   );
   await expect(maintenance.getByRole('term')).toHaveText([
-    '現場排查',
-    '根因定位',
-    '資源評估',
-    '修復驗證',
+    '需求判讀',
+    '技術決策',
+    '時程規劃',
+    '品質控管',
   ]);
   await expect(maintenance.getByRole('definition')).toHaveText([
-    /第一線技術支援.*韌體版本/,
-    /執行流程.*模組/,
-    /CPU.*記憶體.*改版範圍/,
-    /回歸測試.*更新時程/,
+    /應用情境.*產品規格.*優先順序/,
+    /產品定位.*原始設計.*相容性.*維護成本.*標準韌體.*客製版本/,
+    /急迫性.*交付時程/,
+    /客戶使用情境.*回歸測試/,
   ]);
   const event = projects.getByRole('article').filter({ hasText: 'RD Festival' });
-  await expect(event.locator('.overview')).toContainText(/跨部門.*公司年度研發盛會.*高度好評/);
-  await expect(event.locator('.overview strong')).toContainText('高度好評');
+  await expect(event.locator('.overview')).toContainText(/年度研發盛會.*跨部門.*高度好評/);
+  await expect(event.locator('.overview strong')).toContainText('跨部門團隊');
   await expect(event).not.toContainText('上千');
-  await expect(event.getByRole('term')).toHaveText([
-    '內容企劃',
-    '跨組協調',
-    '進度管理',
-    '資源調度',
-  ]);
+  await expect(event.getByRole('term')).toHaveText(['內容策劃', '團隊協調', '專案管理']);
   await expect(event).toContainText(/研發成果展.*技術演講.*講者.*籌備時程.*活動預算.*人力/);
   await expect(projects.locator('.pixel-icon')).toHaveCount(0);
   await page.getByRole('button', { name: '個人創作' }).click();
@@ -171,13 +207,13 @@ test('project links open the expected external targets', async ({ page }) => {
   await expect(projects.locator('h3 + p.overview')).toHaveCount(3);
   await expect(projects.getByRole('heading', { level: 3 })).toHaveText([
     'Decentralized MQTT Broker Mesh',
-    'Rostarly 自動排班系統',
-    '個人遊戲開發｜AI 協作流程建置',
+    'Rostarly｜診所排班 SaaS',
+    'Ember Souls｜遊戲開發與 AI 工具整合',
   ]);
   const scheduling = projects.getByRole('article').filter({ hasText: 'Rostarly' });
-  await expect(scheduling.locator('.overview strong')).toHaveText('地端排班引擎就能排出整月班表');
+  await expect(scheduling.locator('.overview strong')).toHaveText('物理治療診所的排班管理服務');
   await expect(scheduling).toContainText(
-    /物理治療.*預休.*人力缺口.*無需啟用 AI.*多套可行班表.*AI Agent.*地端引擎.*SaaS.*Google OAuth.*註冊與登入/,
+    /物理治療.*預休.*本機引擎.*人力缺口.*多套可行班表.*整月排班.*還原.*AI Agent.*排班引擎.*Cloud Run.*Google OAuth.*註冊與登入/,
   );
   const demo = scheduling.locator('img');
   await expect(demo).toHaveCount(0);
@@ -188,23 +224,25 @@ test('project links open the expected external targets', async ({ page }) => {
   await expect(demo).toHaveCount(0);
   const mqtt = projects.getByRole('article').filter({ hasText: 'MQTT' });
   await expect(mqtt.getByRole('term')).toHaveText([
-    '嵌入式部署',
-    '負載平衡',
+    '網路架構',
+    '容量管理',
     '故障復原',
-    '實測結果',
+    '傳輸可靠性',
+    '嵌入式部署',
   ]);
-  await expect(mqtt.locator('.overview')).toContainText('六台 ESP32');
-  await expect(mqtt).toContainText(/ESP32.*W5500.*Linux.*故障切換/);
+  await expect(mqtt.locator('.overview')).toContainText('分散式 MQTT 訊息系統');
+  await expect(mqtt).toContainText(/六台.*ESP32/);
+  await expect(mqtt).toContainText(/ESP32.*故障切換.*W5500.*Linux/);
   await expect(mqtt).toContainText(/單一 Broker.*Mosquitto/);
-  await expect(mqtt).toContainText(/Zephyr RTOS.*動態分配連線與主題訂閱.*自動切換到可用節點/);
-  const game = projects.getByRole('article').filter({ hasText: '個人遊戲開發' });
-  await expect(game.getByRole('term')).toHaveText(['需求拆解', '流程設計', '工具整合', '整合驗收']);
+  await expect(mqtt).toContainText(
+    /連線數.*主題訂閱表.*備援入口.*QoS 0.*Zephyr RTOS.*99.94%.*99.89%/,
+  );
+  const game = projects.getByRole('article').filter({ hasText: 'Ember Souls｜遊戲開發' });
+  await expect(game.getByRole('term')).toHaveText(['遊戲設計', '製作流程', '工具開發', '整合驗證']);
   await expect(game.locator('p a')).toHaveText('遊戲開發筆記');
   await expect(game.getByRole('combobox', { name: '預告畫質' })).toHaveValue('auto');
   await expect(game.locator('video')).toHaveJSProperty('currentSrc', '');
-  await expect(game).toContainText(
-    /遊戲設計.*整合驗收.*玩法.*系統.*美術.*Godot.*自動測試.*畫面擷取/,
-  );
+  await expect(game).toContainText(/玩法.*系統.*美術.*工具.*整合驗證.*Godot.*自動測試.*畫面擷取/);
   const githubLink = mqtt.getByRole('link', { name: 'GitHub' });
   const linkedInLink = mqtt.getByRole('link', { name: 'LinkedIn' });
 
@@ -241,7 +279,7 @@ test('the street can reopen projects immediately and when the URL already points
   await expect(room).toBeHidden();
   await page.evaluate(() => window.history.replaceState(window.history.state, '', '#projects'));
   await page.getByRole('button', { name: /瀏覽專案/ }).click();
-  await expect(room.getByRole('heading', { name: '新產品開發' })).toBeVisible();
+  await expect(room.getByRole('heading', { name: '新產品研發' })).toBeVisible();
 });
 
 test('profile, skills and projects link to the searchable article catalog', async ({ page }) => {
@@ -612,7 +650,7 @@ test('cancelling either resume action leaves the current view intact', async ({ 
   await page.locator('.pack').click();
   const downloads: string[] = [];
   page.on('download', (file) => downloads.push(file.suggestedFilename()));
-  const prompt = page.getByRole('dialog', { name: '是否下載履歷？' });
+  const prompt = page.getByRole('dialog', { name: '下載履歷' });
   await page
     .locator('#status')
     .getByRole('button', { name: /下載履歷/ })
@@ -664,14 +702,14 @@ test('skill and project pages link to each other, the profile and the street', a
   await expect(room.locator('.pixel-icon')).toHaveCount(0);
   await expect(room.getByRole('heading', { level: 3 })).toHaveText([
     'Moxa 2023.01 – 至今',
-    '學術研究與自主開發',
+    '學術研究',
   ]);
   await expect(room.getByRole('heading', { level: 4 })).toHaveText([
-    '嵌入式韌體',
+    '嵌入式軟體',
     '工業通訊協定',
-    '建置與部署',
-    '語音辨識與深度學習',
-    'ESP32 韌體開發',
+    '開發、測試與驗證',
+    '溝通協作',
+    '人工智慧學術背景',
   ]);
   await expect(room.getByRole('button', { name: '返回鎮上' })).toBeFocused();
   await room.getByRole('link', { name: '冒險公會', exact: true }).click();
@@ -682,7 +720,7 @@ test('skill and project pages link to each other, the profile and the street', a
     'true',
   );
   await room.getByRole('button', { name: '個人創作' }).click();
-  await expect(room.getByRole('heading', { name: '個人遊戲開發' })).toBeVisible();
+  await expect(room.getByRole('heading', { name: 'Ember Souls｜遊戲開發' })).toBeVisible();
   await room.getByRole('button', { name: '公會製作' }).click();
   await expect(room.getByText('Moxa', { exact: true })).toBeVisible();
   await room.getByRole('link', { name: '鍛造坊' }).click();
@@ -767,9 +805,9 @@ test('the home page defaults to the professional portfolio and links to the vill
       .locator('.site-header nav a')
       .evaluateAll((links) => links.map((a) => a.getAttribute('href'))),
   ).toEqual(order.map((id) => '#' + id));
-  await expect(page.getByRole('link', { name: '下載履歷' })).toHaveAttribute(
-    'download',
-    'Harry_Ju_Resume.pdf',
+  await expect(page.getByRole('button', { name: '下載履歷' })).toHaveAttribute(
+    'aria-haspopup',
+    'dialog',
   );
   await expect(page.getByRole('heading', { name: '朱達道 Harry Ju' })).toBeVisible();
   await expect(page.locator('.module .shell')).toHaveCSS('animation-duration', '4.8s');
@@ -806,7 +844,7 @@ test('professional projects default to company work and link directly to either 
   await page.goto('/#projects');
   const tabs = page.getByRole('group', { name: '專案分類' }).getByRole('button');
   const titles = page.locator('#projects .case-title');
-  const companyTitles = ['工業通訊協定模組', '韌體維護與問題排查', 'Moxa RD Festival'];
+  const companyTitles = ['新產品研發｜工業通訊韌體', '既有產品維護與客製化', 'Moxa RD Festival'];
   await expect(tabs).toHaveText(['公司專案', '個人專案']);
   await expect(tabs.first()).toHaveAttribute('aria-pressed', 'true');
   await expect(titles).toHaveText(companyTitles);
@@ -837,7 +875,7 @@ test('the extended game trailer loads on demand and keeps its place across quali
   await dialog.getByRole('button', { name: /播放預告/ }).click();
   await expect(video).toHaveJSProperty('videoHeight', 1080);
   await expect(video).toHaveJSProperty('paused', false);
-  const duration = await video.evaluate((el) => {
+  const duration = await video.evaluate((el: HTMLVideoElement) => {
     el.pause();
     el.currentTime = 12;
     return el.duration;
@@ -845,9 +883,9 @@ test('the extended game trailer loads on demand and keeps its place across quali
   expect(duration).toBeCloseTo(89.633, 2);
   await quality.selectOption('720');
   await expect(video).toHaveJSProperty('paused', true);
-  await video.evaluate((el) => el.play());
+  await video.evaluate((el: HTMLVideoElement) => el.play());
   await expect(video).toHaveJSProperty('videoHeight', 720);
-  expect(await video.evaluate((el) => el.currentTime)).toBeGreaterThanOrEqual(12);
+  expect(await video.evaluate((el: HTMLVideoElement) => el.currentTime)).toBeGreaterThanOrEqual(12);
   await quality.selectOption('auto');
   await expect(video).toHaveJSProperty('paused', false);
   await expect(dialog.getByRole('link')).toHaveCount(1);
@@ -946,11 +984,13 @@ test('role, employer, tenure and core skills are visible without scrolling', asy
   await expect(intro.locator('.bio')).toContainText(/Moxa.*工業通訊韌體.*3 年 11 個月/);
   await expect(skills.getByRole('listitem')).toHaveText([
     'C / C++',
-    'Embedded Linux',
+    'Linux',
+    'Zephyr',
     'FreeRTOS',
     'Modbus TCP',
     'MQTT',
     'SNMP',
+    'RESTful API',
   ]);
   await page.evaluate(() => document.fonts.ready);
   for (const [width, height] of [
@@ -964,17 +1004,17 @@ test('role, employer, tenure and core skills are visible without scrolling', asy
     await expect(intro.getByText('Embedded Software Engineer')).toBeInViewport({ ratio: 1 });
     await expect(intro.locator('.bio')).toBeInViewport({ ratio: 1 });
     await expect(skills).toBeInViewport({ ratio: 1 });
-    await expect(intro.getByRole('link', { name: '下載履歷' })).toBeInViewport({ ratio: 1 });
+    await expect(intro.getByRole('button', { name: '下載履歷' })).toBeInViewport({ ratio: 1 });
     for (const group of await skills.getByRole('list').all()) {
       const rows = await group
         .locator('li')
-        .evaluateAll((items) => items.map((item) => item.offsetTop));
+        .evaluateAll((items) => items.map((item) => (item as HTMLElement).offsetTop));
       expect(new Set(rows).size, 'technology group at ' + width + 'px').toBe(1);
     }
   }
 });
 
-test('all five skills are readable at once and hovering only changes the illustration', async ({
+test('five skill summaries stay in place while hover, keyboard and touch reveal examples', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
@@ -985,14 +1025,19 @@ test('all five skills are readable at once and hovering only changes the illustr
   const visual = skills.locator('.skill-visual');
   const rows = skills.getByRole('article');
   await expect(visual).toHaveText('');
-  await expect(skills.locator('button, [aria-expanded]')).toHaveCount(0);
+  await expect(skills.getByRole('button')).toHaveCount(5);
+  const preview = skills.locator('#skill-preview');
+  await expect(preview.locator('li')).toHaveCount(2);
+  await expect(rows.first().locator('.skill-stack li')).toHaveText(['C', 'C++', 'Linux', 'Zephyr', 'FreeRTOS']);
+  await expect(rows.nth(2).locator('.skill-stack li')).toHaveText(['CI/CD', 'Docker', 'YAML']);
+  await expect(rows.last().locator('.skill-stack li')).toHaveText(['Python', 'PyTorch', 'TensorFlow']);
   await expect(rows).toHaveCount(5);
   await expect(rows.locator('.skill-copy')).toHaveText([
-    /韌體架構/,
+    /嵌入式軟體架構.*高速傳輸.*長期穩定性/,
     /執行緒/,
-    /版本交付/,
+    /設計測試案例.*開發自動化測試.*驗證/,
+    /PM.*前端.*QA.*交付時程/,
     /低資源語音辨識/,
-    /6 台 ESP32.*故障切換/,
   ]);
   for (const row of await rows.all()) {
     await expect(row.locator('.skill-stack')).toBeVisible();
@@ -1000,14 +1045,24 @@ test('all five skills are readable at once and hovering only changes the illustr
     await expect(row).toBeInViewport({ ratio: 1 });
   }
   const layout = () =>
-    rows.evaluateAll((items) => items.map((el) => [el.offsetTop, el.offsetHeight]));
+    rows.evaluateAll((items: HTMLElement[]) => items.map((el) => [el.offsetTop, el.offsetHeight]));
   const initial = await layout();
   await skills.getByRole('heading', { name: '工業通訊協定' }).hover();
   await expect(visual.locator('.lucide-network')).toBeVisible();
+  await expect(preview).toContainText('新舊產品協定開發');
+  await expect(preview).toContainText('Modbus TCP、MQTT、SNMP');
+  await expect(preview).toContainText('RESTful API');
   await skills.getByText('PyTorch', { exact: true }).hover();
   await expect(visual.locator('.lucide-audio-lines')).toBeVisible();
-  await skills.getByText(/故障切換/).hover();
-  await expect(visual.locator('.lucide-circuit-board')).toBeVisible();
+  await expect(preview).toContainText('多輪對話');
+  await skills.getByRole('heading', { name: '溝通協作' }).hover();
+  await expect(visual.locator('.lucide-messages-square')).toBeVisible();
+  await expect(preview).toContainText('客製交期');
+  await rows.nth(2).getByRole('button').focus();
+  await expect(preview).toContainText('GitLab CI/CD');
+  await expect(preview).toContainText('AI 輔助測試');
+  await expect(preview).toContainText(/重跑單元測試.*MCP 串接測試工具/);
+  await expect(preview).toContainText('Docker 本機自動化');
   expect(await layout()).toEqual(initial);
 
   await page.setViewportSize({ width: 390, height: 844 });
@@ -1017,6 +1072,12 @@ test('all five skills are readable at once and hovering only changes the illustr
     await expect(row).toBeInViewport({ ratio: 1 });
     await expect(row.locator('.skill-copy')).toBeVisible();
   }
+  const ai = rows.last().getByRole('button', { name: '人工智慧學術背景' });
+  await ai.click();
+  await expect(ai).toHaveAttribute('aria-expanded', 'true');
+  await expect(rows.last().locator('.skill-examples')).toContainText('多輪對話');
+  await ai.click();
+  await expect(rows.last().locator('.skill-examples')).toBeHidden();
 });
 
 test('portfolio scroll, skills and contact work with reduced motion', async ({ page, context }) => {

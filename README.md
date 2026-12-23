@@ -17,7 +17,7 @@ Run the production export tests before deploying.
 npm run test:e2e
 ```
 
-Regenerate the resume PDF from the Material-styled resume page.
+Regenerate both two-page PDFs from the shared [English](http://127.0.0.1:3000/resume) and [Traditional Chinese](http://127.0.0.1:3000/resume/zh) print template in `app/resume/Resume.tsx`. Use Chrome on Windows with Microsoft YaHei installed for the Chinese typography. The command builds the site, renders both PDFs and updates the copies in `public/assets` and `out/assets`.
 
 ```powershell
 npm run pdf:resume
@@ -25,9 +25,11 @@ npm run pdf:resume
 
 ## Portfolio and town
 
+Use the language switch on the [portfolio](http://127.0.0.1:3000/?lang=en) or in [Maple Town](http://127.0.0.1:3000/rpg?lang=en). Both routes accept `?lang=zh` and `?lang=en` before the URL fragment and remember the selected language in local storage. The default is Traditional Chinese.
+
 The [home page](http://127.0.0.1:3000/) opens the professional portfolio. Its sections and project categories use fragment URLs. The hardware illustration uses three transparent renders from a single orthographic camera and a 4.8-second assembly loop. The pause control also stops the circuit traces and dial. The reduced-motion layout keeps the illustration still.
 
-The [RPG page](http://127.0.0.1:3000/rpg) is a separate static route. Choose a building or its envelope to open the article library, skills, personal work, company projects or résumé prompt. B opens the character sheet. Escape closes the active window. Only the confirm action downloads the PDF from the town.
+The [RPG page](http://127.0.0.1:3000/rpg) is a separate static route. Choose a building or its envelope to open the article library, skills, personal work, company projects or résumé prompt. B opens the character sheet. Escape closes the active window. Both site modes preview the current language and offer both languages in the download dialog. The browser prepares the files when the dialog opens and only saves a file after a language is chosen.
 
 The town uses layers exported from the author's Ember Souls Godot project. The sky, trees, windmill and street are composed in CSS. All runtime files are local and the website does not require Godot. The indoor scenes load Three.js on demand. See [interface credits](public/THIRD_PARTY.md) for component references.
 
@@ -45,6 +47,8 @@ Use the local editor to create, preview or edit a post. Enter a date, title, cat
 
 Collection names and categories live in the JSON file. Keep published slugs stable. The gallery in `app/village/articles.ts` associates slugs with local assets. Both the project entry and the Rostarly update use `public/assets/rostarly-demo.gif`.
 
+The editor manages the Chinese originals. Add or update English titles, summaries and sections under the same slug in `app/village/articles.en.json`. Both languages share dates, links, images and categories. Posts without a translation display the Chinese original.
+
 Run `npm run editor` only if the Next.js dev server was started separately. Run `npm run test:editor` to test the editor with a temporary copy of the posts. GitHub Pages serves only the static export, which contains no editor service.
 
 ## Structure
@@ -59,5 +63,5 @@ Run `npm run editor` only if the Next.js dev server was started separately. Run 
 - `app/village/models.ts` and `app/village/renderer.ts` - Three.js scenes
 - `app/globals.css` - site styles
 - `public/assets/profile.png` - profile image
-- `public/assets/English_CV.pdf` - resume PDF
+- `public/assets/Chinese_CV.pdf` and `public/assets/English_CV.pdf` - downloadable résumés
 - `.github/workflows/deploy.yml` - builds and deploys `out/` to GitHub Pages

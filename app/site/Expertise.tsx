@@ -1,11 +1,17 @@
-import { useState } from 'react';
-import { skillGroups } from '../profile';
+import { useEffect, useState } from 'react';
+import { ChevronDown } from 'lucide-react';
+import SkillExamples from '../SkillExamples';
+import { useLanguage } from '../language';
+import { useProfile } from '../profile';
 import { Chapter } from './interactions';
 import './expertise.css';
 
-const expertise = skillGroups.flatMap((group) => group.items);
+function useExpertise() {
+  return useProfile().skillGroups.flatMap((group) => group.items);
+}
 
 function Instrument({ index }: { index: number }) {
+  const expertise = useExpertise();
   const { icon: Icon } = expertise[index];
   const step = 360 / expertise.length;
   return (
@@ -45,7 +51,7 @@ function Instrument({ index }: { index: number }) {
         </g>
         {expertise.map(({ title }, i) => (
           <circle
-            key={title}
+            key={i}
             cx="200"
             cy="31"
             r="4"
@@ -72,7 +78,19 @@ function Instrument({ index }: { index: number }) {
 }
 
 export default function Expertise() {
+  const { t } = useLanguage();
+  const expertise = useExpertise();
   const [active, setActive] = useState(0);
+  const [open, setOpen] = useState<number | null>(null);
+  const [compact, setCompact] = useState(false);
+
+  useEffect(() => {
+    const narrow = matchMedia('(max-width: 720px)');
+    const sync = () => setCompact(narrow.matches);
+    sync();
+    narrow.addEventListener('change', sync);
+    return () => narrow.removeEventListener('change', sync);
+  }, []);
 
   return (
     <section id="skills" className="site-section skill-showcase">
@@ -81,25 +99,46 @@ export default function Expertise() {
           技術專長
         </Chapter>
         <Instrument index={active} />
+        {!compact && (
+          <div id="skill-preview" aria-live="polite">
+            <strong>{expertise[active].title} · {t('應用實例', 'Examples')}</strong>
+            <SkillExamples examples={expertise[active].examples} />
+          </div>
+        )}
       </div>
       <div className="disciplines">
-        {expertise.map(({ icon: Icon, title, tools, summary }, i) => (
+        {expertise.map(({ icon: Icon, title, tools, summary, listLabel, examples }, i) => (
           <article
             className="discipline"
-            key={title}
+            key={i}
             data-selected={i === active}
-            onPointerEnter={() => setActive(i)}
+            onPointerEnter={() => !compact && setActive(i)}
           >
             <h3>
-              <Icon />
-              {title}
+              <button
+                type="button"
+                className="skill-trigger"
+                aria-expanded={compact ? open === i : undefined}
+                aria-pressed={compact ? undefined : active === i}
+                aria-controls={compact ? undefined : 'skill-preview'}
+                onFocus={() => setActive(i)}
+                onClick={() => {
+                  setActive(i);
+                  if (compact) setOpen(open === i ? null : i);
+                }}
+              >
+                <Icon />
+                {title}
+                {compact && <ChevronDown />}
+              </button>
             </h3>
-            <ul className="skill-stack" aria-label={title + '的技術'}>
+            <ul className="skill-stack" aria-label={listLabel ?? t(title + '的技術', title + ' tools')}>
               {tools.map((tool) => (
                 <li key={tool}>{tool}</li>
               ))}
             </ul>
             <p className="skill-copy">{summary}</p>
+            {compact && open === i && <SkillExamples examples={examples} />}
           </article>
         ))}
       </div>

@@ -10,7 +10,7 @@
     "preview": "node scripts/dev.mjs",
     "editor": "node scripts/editor/server.mjs",
     "test:editor": "node --test scripts/editor/editor.test.mjs",
-    "pdf:resume": "node scripts/generate-resume-pdf.mjs",
+    "pdf:resume": "npm run build && node scripts/generate-resume-pdf.mjs && node scripts/assert-resume-pdf.mjs",
     "serve:out": "serve out -l 4173",
     "test:e2e": "npm run build && playwright test && node scripts/assert-resume-pdf.mjs"
   },

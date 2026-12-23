@@ -49,7 +49,7 @@ test('expanding history keeps the status panel and menu aligned', async ({ page 
         );
     expect(await fits(), `collapsed profile at ${width}x${height}`).toBe(true);
     if (width === 1152 || width === 390) {
-      await expect(status.getByText('Docker / CI/CD / PyTorch')).toBeInViewport({ ratio: 1 });
+      await expect(status.getByText('CI/CD / Docker / YAML / PyTorch')).toBeInViewport({ ratio: 1 });
     }
     const rows = await status
       .locator('.credential .stat-label')

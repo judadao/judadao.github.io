@@ -13,6 +13,25 @@
   z-index: -1;
 }
 .skill-showcase .section-intro { overflow: clip; }
+@media (min-width: 721px) {
+  .skill-showcase .section-intro { top: calc(var(--header) + 18px); }
+}
+.skill-trigger { display: flex; align-items: center; gap: inherit; text-align: left; width: 100%; }
+.discipline .skill-trigger .lucide-chevron-down { width: 18px; margin-left: auto; }
+.skill-trigger[aria-expanded=true] .lucide-chevron-down { rotate: 180deg; }
+#skill-preview > strong { display: block; font-size: 16px; color: var(--skill-accent); }
+.site .skill-examples {
+  list-style: none;
+  margin-top: 10px;
+  padding-left: 14px;
+  border-left: 2px solid #a2bce6;
+  color: var(--secondary);
+  line-height: 1.6;
+  font-size: clamp(14px, 1.1vw, 16px);
+  text-wrap: pretty;
+}
+.skill-examples strong { color: var(--text); margin-right: .35em; font-weight: 600; }
+.skill-examples li + li { margin-top: .6em; }
 .disciplines { container-type: inline-size; }
 .discipline {
   display: grid;
@@ -74,8 +93,8 @@
 /* The dial follows the highlighted row. Only the centre glyph restarts on a change. */
 .skill-visual {
   position: relative;
-  margin-top: 34px;
-  width: min(440px,100%);
+  margin: 14px auto;
+  width: min(310px,100%,34svh);
   color: #779acb;
   background:
     radial-gradient(circle, white 7%, #e1edff90 27%, transparent 54%),
@@ -97,9 +116,13 @@
 }
 @media (max-width: 720px) {
   .site-section.skill-showcase { padding-block: 34px; gap: 18px; }
-  .discipline { padding-block: 12px; gap: 4px; }
+  .discipline { padding-block: 10px; gap: 4px; }
   .skill-copy { line-height: 1.56; }
-  .skill-visual { display: none; }
+  .skill-visual, #skill-preview { display: none; }
+  .discipline .skill-trigger { min-height: 32px; }
+}
+@container (max-width: 310px) {
+  .discipline .skill-stack, .discipline .skill-stack li { column-gap: 5px; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .skill-ticks { animation: revolve 56s linear infinite; }
@@ -114,10 +137,11 @@
     animation: skill-draw .55s cubic-bezier(.2,.7,.3,1) backwards;
   }
   .skill-visual .lucide-cpu path { animation: pin 2s ease-in-out infinite; }
-  .skill-visual :is(.lucide-cpu rect:last-child, .lucide-network rect, .lucide-circuit-board circle) {
+  .skill-visual :is(.lucide-cpu rect:last-child, .lucide-network rect, .lucide-messages-square path) {
     animation: node-light 2s ease-in-out infinite;
   }
-  .skill-visual :is(.lucide-network, .lucide-circuit-board) path {
+  .skill-visual .lucide-messages-square path:last-child { animation-delay: -.8s; }
+  .skill-visual .lucide-network path {
     stroke-dasharray: 2.6 1.8;
     animation: link-flow .85s linear infinite;
   }
@@ -141,4 +165,10 @@
   @keyframes link-flow { to { stroke-dashoffset: -4.4; } }
   @keyframes upload-arrow { 50% { translate: 0 -12%; stroke: #0d9cca; } }
   @keyframes waveform { 26%, 84% { scale: 1 .35; } 60% { scale: 1 1.14; stroke: #0a9bc0; } }
+}
+
+.discipline:lang(en) { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+.discipline:lang(en) .skill-stack { justify-content: flex-start; padding-left: 36px; }
+@container (max-width: 350px) {
+  .discipline:lang(en) .skill-stack { padding-left: 0; }
 }

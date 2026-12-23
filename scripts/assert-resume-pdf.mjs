@@ -1,16 +1,13 @@
 import { readFile } from 'node:fs/promises';
+import assert from 'node:assert/strict';
 
-const pdf = await readFile('public/assets/English_CV.pdf');
-const text = pdf.toString('latin1');
-
-if (!text.startsWith('%PDF')) {
-  throw new Error('Resume file is not a valid PDF');
+for (const [name, maxBytes] of [['English', 65000], ['Chinese', 320000]]) {
+  const path = '/assets/' + name + '_CV.pdf';
+  const pdf = await readFile('public' + path);
+  const text = pdf.toString('latin1');
+  assert.ok(text.startsWith('%PDF') && text.trimEnd().endsWith('%%EOF'), path + ' is not a complete PDF');
+  assert.equal(text.match(/\/Type\s*\/Page\b/g)?.length, 2, path + ' must have two pages');
+  assert.ok(pdf.length < maxBytes, path + ' exceeds its download budget');
+  assert.ok(text.includes('github.com/judadao/mqtt_field_bridge_app'), path + ' needs its MQTT link');
+  console.log(name + ' resume verified, ' + pdf.length + ' bytes.');
 }
-
-const pageObjectCount = (text.match(/\/Type\s*\/Page\b/g) ?? []).length;
-
-if (pageObjectCount !== 1) {
-  throw new Error(`Resume PDF must be one page, found ${pageObjectCount}`);
-}
-
-console.log('Resume PDF is valid and one page.');

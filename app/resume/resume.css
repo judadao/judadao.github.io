@@ -1,0 +1,89 @@
+@import '@fontsource/nunito-sans/latin-400.css';
+@import '@fontsource/nunito-sans/latin-700.css';
+
+.cv {
+  --blue: #2153bc;
+  --navy: #10254a;
+  --line: #c5d4e7;
+  width: 210mm;
+  margin: 0 auto;
+  color: #223650;
+  background: white;
+  font: 10.5pt/1.44 'Nunito Sans', "Microsoft YaHei", "Noto Sans CJK TC", "Microsoft JhengHei", sans-serif;
+  print-color-adjust: exact;
+}
+.cv:lang(zh-Hant) { font-size: 11pt; line-height: 1.68; }
+.cv-page {
+  min-height: 296mm;
+  padding: 11mm 13mm 8mm;
+  display: flex;
+  flex-direction: column;
+}
+.cv-page + .cv-page { break-before: page; }
+.cv footer {
+  margin-top: auto;
+  padding-top: 5mm;
+  display: flex;
+  align-items: center;
+  gap: 4mm;
+  color: #526783;
+  font-size: 9pt;
+}
+.cv footer::before { content: ""; order: 1; flex: 1; border-top: 1px solid var(--line); }
+.cv footer span:last-child { order: 2; color: var(--blue); font-weight: bold; }
+.cv :is(h1,h2,h3,p,ul,dl,dd) { margin: 0; }
+.cv header, .cv-row { display: flex; justify-content: space-between; align-items: baseline; }
+.cv header { align-items: center; border-bottom: 2pt solid var(--blue); padding-bottom: 4mm; }
+.cv header img { width: 29mm; height: 29mm; object-fit: cover; object-position: top; }
+.cv h1 { color: var(--navy); font-size: 28pt; line-height: 1.12; }
+.cv h1 span { font-size: 14pt; color: #576a85; font-weight: 400; margin-left: 2mm; }
+.cv .cv-role { font-size: 14pt; line-height: 1.25; color: var(--blue); margin-top: 1.5mm; font-weight: bold; }
+.cv address { display: flex; gap: 4mm; margin-top: 3mm; font-style: normal; font-size: 9.5pt; }
+.cv a { text-decoration: none; color: var(--blue); }
+.cv address a { color: inherit; }
+.cv h2 {
+  display: flex; align-items: center; gap: 3mm;
+  color: var(--blue); font-size: 10pt; line-height: 1.25;
+  text-transform: uppercase; letter-spacing: .11em;
+  margin: 5.5mm 0 3mm;
+}
+.cv h2::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
+.cv:lang(zh-Hant) h2 { letter-spacing: normal; }
+.cv h3 { color: var(--navy); font-size: 13pt; line-height: 1.3; }
+.cv h3 span { border-left: 1px solid var(--line); margin-left: 1.5mm; padding-left: 3mm; font-size: 10.5pt; }
+.cv-row { margin-bottom: 1.3mm; }
+.cv time, .cv-row a { font-size: 9.5pt; }
+.cv time { color: #48607d; }
+.cv dl > div { display: grid; grid-template-columns: 34mm 1fr; gap: 3mm; margin-top: 3.5mm; }
+.cv:lang(zh-Hant) dl > div { grid-template-columns: 25mm 1fr; }
+.cv dt, .cv strong { color: var(--navy); font-weight: bold; }
+.cv .cv-example { margin: 2.8mm 0 3.4mm; padding: 2.2mm 3mm; background: #f0f5ff; border-left: 2pt solid var(--blue); }
+.cv .cv-example strong { color: var(--blue); margin-right: 2mm; }
+.cv .cv-intern h3 { font-size: 11pt; }
+.cv-skills { display: grid; grid-template-columns: 51% 49%; gap: 1.2mm 0; font-size: 10pt; }
+.cv-skills strong { display: inline-block; width: 22mm; }
+.cv .cv-school { font-size: 9.7pt; margin: 0; }
+.cv .cv-school + .cv-school { margin-top: 3mm; }
+.cv-school strong { margin-right: 1mm; }
+.cv-focus { color: #405875; }
+.cv-projects { font-size: 10.25pt; line-height: 1.45; }
+.cv:lang(zh-Hant) .cv-projects { font-size: 10.8pt; line-height: 1.63; }
+.cv-projects header { padding-bottom: 3mm; margin-bottom: 4mm; }
+.cv-projects header h2 { font-size: 18pt; margin: 0; letter-spacing: normal; text-transform: none; color: var(--navy); }
+.cv-projects header h2::after { display: none; }
+.cv-projects dl > div { margin-top: 2.6mm; }
+.cv-benchmark { margin-top: 3mm; padding: 3mm 4mm; background: #f0f5ff; }
+.cv-benchmark table { border-collapse: collapse; width: 100%; font-size: 9.5pt; }
+.cv-benchmark :is(td, th) { text-align: right; padding: .8mm 0; border-top: 1px solid var(--line); }
+.cv-benchmark th:first-child { text-align: left; }
+.cv-benchmark tbody th { font-weight: normal; }
+.cv-benchmark td:last-child { font-weight: bold; color: var(--blue); }
+.cv-benchmark p { margin-top: 1.4mm; font-size: 9pt; color: #405875; }
+.cv-roster { margin-top: 5mm; }
+.cv-roster p { margin-top: 1.4mm; }
+.cv-academic h3 { font-size: 11pt; }
+.cv-academic strong { color: var(--blue); font-size: 9.5pt; }
+.cv-academic p { margin-top: .8mm; }
+.cv-academic p + h3 { margin-top: 3mm; }
+@media screen { .cv-page + .cv-page { margin-top: 6mm; box-shadow: 0 -6mm #e4ebf4; } }
+@media print { .cv { margin: 0; } }

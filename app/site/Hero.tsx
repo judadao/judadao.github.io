@@ -1,8 +1,12 @@
-import { useEffect, useState } from 'react';
-import { ArrowDown, ArrowDownRight, Check, Copy, Download, Mail, Pause, Play } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowDown, ArrowDownRight, Check, Copy, Download, Eye, Mail, Pause, Play } from 'lucide-react';
 import { CopyButton, CopyButtonIcon } from '@animate-ui/react/primitives/buttons/copy';
-import { moxaPeriod, moxaTenureAt, mqttLinks, protocols } from '../profile';
+import { useResumeDialog } from '../ResumeDialog';
+import { useLanguage } from '../language';
+import { useProfile, moxaTenureAt, mqttLinks } from '../profile';
+import { platforms, protocols } from '../technologies';
 import Circuit from './Circuit';
+import { ModuleMark } from './HomeLoader';
 import { BlurText } from './interactions';
 
 const email = 'harryju3@gmail.com';
@@ -28,6 +32,7 @@ export function Location() {
 }
 
 function Links() {
+  const { t } = useLanguage();
   return (
     <div className="socials">
       <a
@@ -43,8 +48,8 @@ function Links() {
       </a>
       <a
         href={mqttLinks.linkedin}
-        aria-label="LinkedIn · MQTT 專案貼文"
-        title="LinkedIn · MQTT 專案貼文"
+        aria-label={t('LinkedIn · MQTT 專案貼文', 'LinkedIn · MQTT project post')}
+        title={t('LinkedIn · MQTT 專案貼文', 'LinkedIn · MQTT project post')}
         target="_blank"
         rel="noopener"
       >
@@ -65,46 +70,85 @@ function Links() {
 }
 
 export function Contact() {
+  const { t, en } = useLanguage();
   const [copied, setCopied] = useState(false);
   return (
     <section id="contact" className="site-section get-in-touch">
       <h2>
-        聯絡我 <small>Contact</small>
+        {t('聯絡我', 'Contact')} {!en && <small>Contact</small>}
       </h2>
       <div>
         <a href={'mailto:' + email}>{email}</a>
         <CopyButton
           content={email}
-          aria-label="複製電子郵件"
-          title="複製電子郵件"
+          aria-label={t('複製電子郵件', 'Copy email address')}
+          title={t('複製電子郵件', 'Copy email address')}
           onCopiedChange={setCopied}
         >
           <CopyButtonIcon icon={<Copy />} copiedIcon={<Check />} />
         </CopyButton>
-        <span role="status">{copied && '已複製'}</span>
+        <span role="status">{copied && t('已複製', 'Copied')}</span>
       </div>
     </section>
   );
 }
 
-function Module() {
+function Module({ onSettled }: { onSettled: () => void }) {
+  const { t } = useLanguage();
   const [paused, setPaused] = useState(false);
-  const action = paused ? '播放模型動畫' : '暫停模型動畫';
+  const layers = useRef<HTMLDivElement>(null);
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    let active = true;
+    const images = [...layers.current!.querySelectorAll('img')];
+    async function decode(image: HTMLImageElement) {
+      // A viewport change can replace the srcset candidate during decode.
+      const src = image.currentSrc;
+      try {
+        await image.decode();
+      } catch (error) {
+        if (active && image.currentSrc !== src) return image.decode();
+        throw error;
+      }
+    }
+    Promise.all(images.map(decode)).then(
+      () => {
+        if (active) {
+          setReady(true);
+          onSettled();
+        }
+      },
+      () => { if (active) onSettled(); },
+    );
+    return () => { active = false; };
+  }, [onSettled]);
+  const action = paused
+    ? t('播放模型動畫', 'Play animation')
+    : t('暫停模型動畫', 'Pause animation');
   return (
-    <div className="module" data-paused={paused}>
+    <div className="module" data-paused={paused} data-ready={ready}>
       <div className="module-dial" aria-hidden="true">
         <i />
         <i />
         <i />
       </div>
       <Circuit />
-      <div className="silicon" role="img" aria-label="嵌入式通訊模組">
+      <div
+        ref={layers}
+        className="silicon"
+        role="img"
+        aria-label={t('嵌入式通訊模組', 'Embedded communications module')}
+      >
+        {!ready && <ModuleMark />}
         {['io', 'logic', 'shell'].map((layer) => (
           <img
             key={layer}
             className={layer}
             src={'/assets/site/' + layer + '.webp'}
+            srcSet={`/assets/optimized/${layer}-640.webp 640w, /assets/optimized/${layer}-1024.webp 1024w, /assets/site/${layer}.webp 1664w`}
+            sizes="(max-width: 720px) min(71vw, 360px), min(40vw, 608px)"
             fetchPriority="high"
+            decoding="async"
             alt=""
             width="1664"
             height="1664"
@@ -125,23 +169,28 @@ function Module() {
   );
 }
 
-const coreSkills = [
-  { name: '語言與系統', tools: ['C / C++', 'Embedded Linux', 'FreeRTOS'] },
-  { name: '通訊協定', tools: protocols },
-];
-
 function Specialization() {
+  const { t, en } = useLanguage();
+  const { moxaPeriod } = useProfile();
+  const coreSkills = [
+    {
+      name: t('語言與系統', 'Languages and systems'),
+      tools: ['C / C++', ...platforms],
+    },
+    { name: t('通訊協定', 'Protocols'), tools: protocols },
+  ];
+
   const [tenure, setTenure] = useState(moxaPeriod);
-  useEffect(() => setTenure(moxaTenureAt(new Date())), []);
+  useEffect(() => setTenure(moxaTenureAt(new Date(), en)), [en]);
 
   return (
     <>
       <p className="bio">
-        <strong>現職 Moxa</strong>
-        <span>工業通訊韌體開發</span>
+        <strong>{t('現職', 'At')} Moxa</strong>
+        <span>{t('工業通訊韌體開發', 'Industrial communications firmware')}</span>
         <span title={moxaPeriod}>{tenure}</span>
       </p>
-      <div className="core-skills" role="group" aria-label="核心技術">
+      <div className="core-skills" role="group" aria-label={t('核心技術', 'Core skills')}>
         {coreSkills.map(({ name, tools }) => (
           <ul key={name} aria-label={name}>
             {tools.map((tool) => (
@@ -154,12 +203,16 @@ function Specialization() {
   );
 }
 
-export default function Hero() {
+export default function Hero({ onModuleSettled }: { onModuleSettled: () => void }) {
+  const { showResume, previewResume, resumeDialog } = useResumeDialog();
+  const { t } = useLanguage();
   return (
-    <section className="intro" id="about" aria-label="關於我">
+    <section className="intro" id="about" aria-label={t('關於我', 'About me')}>
       <div className="intro-text">
         <h1 aria-label="朱達道 Harry Ju">
-          <span className="zh-name">朱達道</span>
+          <span className="zh-name" lang="zh-Hant">
+            朱達道
+          </span>
           <BlurText text="Harry Ju" />
         </h1>
         <p className="role" lang="en">
@@ -168,19 +221,23 @@ export default function Hero() {
         <Specialization />
         <div className="intro-actions">
           <a className="site-button primary" href="#projects">
-            瀏覽專案 <ArrowDownRight />
+            {t('瀏覽專案', 'View projects')} <ArrowDownRight />
           </a>
-          <a className="site-button" href="/assets/English_CV.pdf" download="Harry_Ju_Resume.pdf">
-            <Download /> 下載履歷
-          </a>
+          <button type="button" className="site-button" aria-haspopup="dialog" onClick={previewResume}>
+            <Eye /> {t('預覽履歷', 'Preview CV')}
+          </button>
+          <button type="button" className="site-button" aria-haspopup="dialog" onClick={showResume}>
+            <Download /> {t('下載履歷', 'Download CV')}
+          </button>
+          {resumeDialog}
         </div>
       </div>
-      <Module />
+      <Module onSettled={onModuleSettled} />
       <div className="intro-base">
         <Links />
         <a className="scroll-link" href="#experience">
           <ArrowDown />
-          <span lang="en">Scroll</span> 學經歷
+          <span lang="en">Scroll</span> {t('學經歷', 'Experience')}
         </a>
       </div>
     </section>

@@ -1,0 +1,215 @@
+{
+  "ai-era-software-teams": {
+    "title": "How AI changes the way engineering teams divide work",
+    "summary": "I used to divide features among engineers and estimate coding time. With AI writing much of the code, how do I tell when someone has taken on too much?",
+    "sections": [
+      {
+        "heading": "",
+        "paragraphs": [
+          "I used to plan a release by listing features and dividing them among the team. Each of us estimated how much code we’d write and how many days we’d need. That worked when coding took up most of my time. Now AI can implement some features without my typing a single line. By my old estimates I should have room for plenty more.",
+          "What limits my workload today is how well I understand the specifications I’m responsible for. Why does the customer need this feature? What else changes when two features run together? If QA brings me a new scenario, can I tell them what should happen? The time those questions take bears little relation to the number of lines I ship.",
+          "Take a Modbus TCP server with a four-client limit and a 30-second idle timeout. The fourth client stops polling but keeps sending TCP keepalives. Should a fifth client get in at 31 seconds? Two engineers can implement connection management and protocol parsing separately. Someone still has to understand both specs well enough to settle what “idle” means for the technician trying to connect a laptop, together with product management and QA.",
+          "Now I start by looking at which specifications someone needs to understand together. That guides who takes the work and how much more they can handle. Ten features might share one set of rules. A small change might reach across several modules. If all I have time to do is check that the tests passed, and I can no longer tell which customer scenarios they missed, I’ve taken on too much."
+        ]
+      }
+    ]
+  },
+  "godot-ai": {
+    "title": "How I used AI to explore an unfamiliar field through game development",
+    "summary": "AI could handle only short tasks, and I wanted to build an entire game. I reworked the process from design through testing, starting with a wrist that was 180 degrees off.",
+    "sections": [
+      {
+        "heading": "",
+        "paragraphs": [
+          "How could AI solve such difficult math problems and still miss a character’s hand twisting 180 degrees?",
+          "I started making a game with AI before Codex had Astra. I write firmware for a living and wanted to see how far AI could take me in a field I barely knew.",
+          "I burned through a lot of tokens early on. The results were a disaster, and that hand puzzled me the most."
+        ]
+      },
+      {
+        "heading": "How do you build a whole game one small task at a time?",
+        "paragraphs": [
+          "Back then AI struggled to follow a long sequence of instructions. Even getting a sword grip right took several passes. Rotate the wrist, check another angle, go back and adjust it. It was even harder to explain what looked good.",
+          "And fixing the hand would barely get me started. To pick up a sword, a player needs to see a prompt as they approach. Pressing a key should remove the sword from the ground and add one to the inventory. Only when the player equips it do we see that hand.",
+          "I started wondering whether I was being lazy.",
+          "I’d already played through the scene in my head. If I just asked AI to “implement item pickup”, I was leaving it to guess which systems needed to change and how to tell if they worked."
+        ]
+      },
+      {
+        "heading": "Three changes to my workflow",
+        "paragraphs": [
+          "First I walked through the player’s actions and split them into ordered tasks small enough for AI to finish in one pass. I specified what could change and what I should see afterward. I did the same for art. When adjusting the wrist, leave the camera and the rest of the pose alone.",
+          "Second, I built tools for AI. I combined open-source projects and Blender add-ons to turn repetitive operations into tools it could call directly. Retrying a model adjustment took just a few parameter changes and worked much more often.",
+          "Third, I turned recurring mistakes into repeatable checks. A script could verify that picking up one sword added exactly one to the inventory. For visual checks I had AI capture screenshots in Godot and display them side by side in a browser.",
+          "I still played the whole sequence myself. From approaching the sword to equipping it, the prompt, inventory and character animation all had to work together before I’d call it done."
+        ]
+      },
+      {
+        "heading": "Start with a difference you can see",
+        "paragraphs": [
+          "I used this workflow to build the foundations of the game. When Astra 6.3 came out, I kept building on that work and the art improved considerably.",
+          "Looking back, I couldn’t make a sword grip look natural, but I could already tell the hand was backwards. That was enough to get started.",
+          "When I’m new to a field, I now ask AI for a first pass and pick one thing I can judge. Each time I turn “something looks off” into a concrete check, AI has one less thing to guess next time."
+        ]
+      }
+    ]
+  },
+  "gitlab-runner-executor": {
+    "title": "What do the runner and executor do in GitLab CI/CD?",
+    "summary": "When a test job stays pending, I check the runner. When it starts but can’t find a command, I check the executor’s environment.",
+    "sections": [
+      {
+        "heading": "",
+        "paragraphs": [
+          "After a push, GitLab reads .gitlab-ci.yml and schedules the jobs for that pipeline. A runner picks up an eligible job, uses its configured executor to run the script and sends the logs and result back to GitLab. The Docker executor runs tests in a container built from the specified image. The shell executor runs them directly on the runner’s host. That’s why a tool installed on the host can still be missing from a Docker job."
+        ]
+      }
+    ]
+  },
+  "go-local-packages": {
+    "title": "Importing local Go packages after years of C/C++ includes",
+    "summary": "I was used to finding headers by relative path. My first attempt at splitting Go code into packages stalled at import. Here’s how go.mod sets the paths for hello and note.",
+    "sections": [
+      {
+        "heading": "",
+        "paragraphs": [
+          "In C and C++ I often looked for a header relative to the current file. In Go I start with the module path in go.mod and append the package directory. After running go mod init goMd at the project root, I can import hello/hello.go and note/note.go as goMd/hello and goMd/note in main.go. The capital S in SayHello and SayHello2 makes both functions available outside their packages.",
+          "```\npackage main\nimport (\n    \"goMd/hello\"\n    \"goMd/note\"\n)\nfunc main() {\n    hello.SayHello()\n    note.SayHello2()\n}\n```",
+          "Run go run . from the root to test it. If Go can’t find a package, I check the module name and subdirectory first, then make sure the function is exported."
+        ]
+      }
+    ]
+  },
+  "docker-bind-mount": {
+    "title": "Keeping local files when rebuilding Docker containers",
+    "summary": "I put the Python environment in a Dockerfile and mount my working directory into the container. The code and output stay on my machine when I rebuild.",
+    "sections": [
+      {
+        "heading": "What goes in the image",
+        "paragraphs": [
+          "I define the runtime in the Dockerfile and keep source files and data on my computer. For Python, I put requirements.txt in the project directory and install dependencies when Docker builds the image.",
+          "```\nFROM python:3.9-slim\nWORKDIR /code\nCOPY requirements.txt /tmp/requirements.txt\nRUN pip install -r /tmp/requirements.txt\n```"
+        ]
+      },
+      {
+        "heading": "Sharing files with the container",
+        "paragraphs": [
+          "Build the image in the project directory and mount that directory at /code. These commands use Bash.",
+          "```\ndocker build -t local-python .\ndocker run --rm -it -v \"$PWD:/code\" local-python sh\n```",
+          "Anything the container writes to /code now appears on my computer and survives removal of the container. The directory is shared, so deleting a file from inside the container also removes it from the host."
+        ]
+      },
+      {
+        "heading": "Directories in larger projects",
+        "paragraphs": [
+          "Some modules expect data at specific paths. To keep working data separate from the project tree, I can mount it elsewhere and use ln -s to link it to the expected location."
+        ]
+      }
+    ]
+  },
+  "go-docker-windows": {
+    "title": "Running Go in Docker on Windows, from bind mounts to go.mod",
+    "summary": "I edit on Windows and compile and run in Docker. A small hello package illustrates how host paths, container directories and module names fit together.",
+    "sections": [
+      {
+        "heading": "Keeping the source on Windows",
+        "paragraphs": [
+          "I wanted to use my usual Windows editor and keep the Go toolchain inside Docker. I mount the project directory at /app and use it as the container’s working directory.",
+          "Create a Dockerfile in the project root. All this example needs is the Go image and a working directory.",
+          "```\nFROM golang:latest\nWORKDIR /app\n```"
+        ]
+      },
+      {
+        "heading": "Starting the container from PowerShell",
+        "paragraphs": [
+          "Build the image in the directory containing the Dockerfile and mount the current directory into the container.",
+          "```\ndocker build -t go-work .\ndocker run --rm -it -v \"${PWD}:/app\" go-work bash\n```",
+          "In the container, run pwd to verify that you’re in /app. For a new project run go mod init app once here. The go.mod file will also appear in the Windows project folder."
+        ]
+      },
+      {
+        "heading": "Importing hello from main.go",
+        "paragraphs": [
+          "I put hello.go in src/hello, declared package hello and exported a SayHello function. Since the module is called app, main.go uses import \"app/src/hello\" and calls hello.SayHello().",
+          "Run go run . from /app. If you move the hello directory next to main.go, the import path becomes app/hello. It comes from the module name in go.mod and the package’s subdirectory."
+        ]
+      }
+    ]
+  },
+  "rd-festival": {
+    "title": "My first time leading Moxa RD Festival",
+    "summary": "I worked with colleagues across Moxa to organize our annual R&D exhibition and technical talks. The enthusiastic feedback from attendees meant the most to me.",
+    "sections": [
+      {
+        "heading": "",
+        "paragraphs": [
+          "RD Festival is one of the biggest events of the year at Moxa. This was my first time leading it. Together with teams across the company, I had to decide what to exhibit, which talks to schedule and how to allocate staff and budget. When it was over, I was exhausted and proud of what we’d pulled off.",
+          "I usually spend my time developing firmware. This time I had to learn how to lead a team and turn a year of work across departments into exhibits and talks that colleagues could understand and discuss.",
+          "The highlight for me was the feedback from everyone who attended. From choosing the exhibits to arranging each talk, so many people helped make this happen. Thank you. The credit belongs to the entire team."
+        ]
+      }
+    ]
+  },
+  "go-moxa-assistant": {
+    "title": "Building an AI assistant in Go to connect different Moxa devices",
+    "summary": "I combined devices, triggers and actions into tasks. AI helps look up tasks and generate commands so different models can trigger actions on one another.",
+    "sections": [
+      {
+        "heading": "",
+        "paragraphs": [
+          "I built a Go tool that connects different Moxa devices through their REST APIs. Each task specifies a device, a trigger and an action. Tasks run concurrently, and I can add them while the tool is running. A shared interface lets the same callback invoke each model’s implementation. AI looks up tasks and turns requests into structured commands. The tool only executes actions defined in code."
+        ]
+      }
+    ]
+  },
+  "mqtt-broker-mesh": {
+    "title": "Open-sourcing my MQTT broker mesh and testing it on six ESP32 boards",
+    "summary": "I ported the broker to Zephyr and tested cross-node messaging and failover on six ESP32 boards. I also spread busy topics across nodes.",
+    "sections": [
+      {
+        "heading": "",
+        "paragraphs": [
+          "I wanted to know whether other nodes could keep delivering messages if the broker an MQTT client was connected to suddenly went offline. I’ve posted the code and test results on GitHub."
+        ]
+      },
+      {
+        "heading": "Connecting brokers across devices",
+        "paragraphs": [
+          "I ported the Linux broker to Zephyr RTOS and flashed it onto six ESP32 boards. Four used Wi-Fi and two connected over W5500 Ethernet.",
+          "I connected the publisher and subscriber to different brokers and checked whether messages on the same topic reached the other node. Clients only need to know the topic. The nodes handle synchronization and forwarding."
+        ]
+      },
+      {
+        "heading": "Taking a node offline",
+        "paragraphs": [
+          "I shut down brokers at random to test how the other nodes took over and how service recovered when a node returned. I also added load balancing to spread popular topics and client connections across less busy nodes."
+        ]
+      }
+    ]
+  },
+  "rostarly-scheduling": {
+    "title": "How Rostarly builds a monthly clinic schedule around time off",
+    "summary": "For my first SaaS project, I worked through the rules with a physical therapy clinic manager. This recording shows a month of shifts for ten fictional staff members.",
+    "sections": [
+      {
+        "heading": "",
+        "paragraphs": [
+          "Once therapists have booked next month’s days off, can the clinic still cover every session? I worked with a physical therapy clinic manager to check the actual constraints and built session staffing, time off, working hours and rotation limits into Rostarly."
+        ]
+      },
+      {
+        "heading": "Building a workable schedule locally",
+        "paragraphs": [
+          "Even with AI Boost off, the local engine checks for staffing gaps, preserves requested days off and compares schedules that satisfy the rules. The demo uses ten fictional staff members and requires two people per session. Managers can compare the original and proposed schedules, check warnings before applying the changes and revert if needed."
+        ]
+      },
+      {
+        "heading": "From a local tool to a cloud service",
+        "paragraphs": [
+          "This was my first time building a SaaS product from scratch. I configured the domain and DNS, deployed to Google Cloud Run and integrated Google OAuth for registration and sign-in.",
+          "I then connected an AI agent to the scheduling engine. A manager can describe a shift change in plain language. The assistant clarifies the constraints and asks the engine to calculate a revised schedule. The manager decides whether to apply it."
+        ]
+      }
+    ]
+  }
+}

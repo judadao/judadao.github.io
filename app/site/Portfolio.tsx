@@ -1,31 +1,36 @@
 'use client';
 
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { ArrowUp, ArrowUpRight, FileText, Gamepad2, Menu, X } from 'lucide-react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { ArrowUp, ArrowUpRight, Gamepad2, Menu, X } from 'lucide-react';
 import { inView, MotionConfig, useReducedMotion } from 'motion/react';
 import { BorderBeam } from 'border-beam';
-import { history } from '../profile';
+import { useProfile } from '../profile';
+import { LanguageSwitch, useLanguage } from '../language';
 import { Academy, LatestArticles } from '../village/Academy';
-import { articles, collections, collectionPath } from '../village/articles';
+import { articles, collections, collectionName, collectionPath } from '../village/articles';
 import Hero, { Contact, Location } from './Hero';
+import HomeLoader from './HomeLoader';
 import { AnimatedNav, Chapter } from './interactions';
 import Expertise from './Expertise';
 import Projects from './Projects';
 
 const sections = [
-  ['about', '關於我'],
-  ['experience', '學經歷'],
-  ['skills', '技術專長'],
-  ['projects', '專案作品'],
-  ['articles', '文章'],
-  ['contact', '聯絡我'],
+  ['about', '關於我', 'About'],
+  ['experience', '學經歷', 'Experience'],
+  ['skills', '技術專長', 'Skills'],
+  ['projects', '專案作品', 'Projects'],
+  ['articles', '文章', 'Articles'],
+  ['contact', '聯絡我', 'Contact'],
 ];
 
 function Header({ reading }: { reading: boolean }) {
+  const { t } = useLanguage();
   const [active, setActive] = useState('about');
   const [open, setOpen] = useState(false);
   const menu = useRef<HTMLButtonElement>(null);
   const reduced = useReducedMotion();
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
   useEffect(() => {
     if (reading) return;
     const nodes = sections.map(([id]) => document.getElementById(id)!);
@@ -66,36 +71,39 @@ function Header({ reading }: { reading: boolean }) {
           ref={menu}
           className="menu-trigger"
           aria-expanded={open}
-          aria-label={open ? '收起導覽' : '展開導覽'}
+          aria-label={open ? t('收起導覽', 'Close menu') : t('展開導覽', 'Open menu')}
           onClick={() => setOpen(!open)}
         >
           {open ? <X /> : <Menu />}
         </button>
         <AnimatedNav
-          links={sections}
+          links={sections.map(([id, zh, en]) => [id, t(zh, en)])}
           current={reading ? 'articles' : active}
           onSelect={() => setOpen(false)}
         />
-        <BorderBeam
-          className="mode-beam"
-          colorVariant="ocean"
-          theme="light"
-          staticColors
-          strength={1}
-          duration={3.2}
-          active={!reduced}
-          size="sm"
-          borderRadius={32}
-        >
-          <a
-            className="enter-rpg"
-            href="/rpg"
-            title="切換至 RPG 模式，探索楓葉鎮"
-            aria-label="切換至 RPG 模式"
+        <div className="header-actions">
+          <LanguageSwitch />
+          <BorderBeam
+            className="mode-beam"
+            colorVariant="ocean"
+            theme="light"
+            staticColors
+            strength={1}
+            duration={3.2}
+            active={!mounted || !reduced}
+            size="sm"
+            borderRadius={32}
           >
-            <Gamepad2 /> RPG 模式 <ArrowUpRight />
-          </a>
-        </BorderBeam>
+            <a
+              className="enter-rpg"
+              href={t('/rpg', '/rpg?lang=en')}
+              title={t('切換至 RPG 模式，探索楓葉鎮', 'Explore Maple Town in RPG mode')}
+              aria-label={t('切換至 RPG 模式', 'Switch to RPG mode')}
+            >
+              <Gamepad2 /> {t('RPG 模式', 'RPG mode')} <ArrowUpRight />
+            </a>
+          </BorderBeam>
+        </div>
       </div>
       <div className="scroll-progress" aria-hidden="true" />
     </header>
@@ -103,6 +111,7 @@ function Header({ reading }: { reading: boolean }) {
 }
 
 function Background() {
+  const { history } = useProfile();
   return (
     <>
       <section className="site-section split" id="experience">
@@ -118,12 +127,7 @@ function Background() {
               height="100"
               loading="lazy"
             />
-            <div>
-              <strong>朱達道 · Harry Ju</strong>
-              <a href="/assets/English_CV.pdf" target="_blank" rel="noopener">
-                <FileText /> 預覽履歷 <ArrowUpRight />
-              </a>
-            </div>
+            <strong>朱達道 · Harry Ju</strong>
           </div>
         </div>
         <div className="timeline">
@@ -145,6 +149,9 @@ function Background() {
 }
 
 export default function Portfolio() {
+  const { t } = useLanguage();
+  const [settled, setSettled] = useState(false);
+  const onModuleSettled = useCallback(() => setSettled(true), []);
   const [hash, setHash] = useState('');
   const switchingTabs = useRef(false);
   const article = articles.find(({ slug }) => hash === '#articles/' + slug);
@@ -192,20 +199,21 @@ export default function Portfolio() {
 
   return (
     <MotionConfig reducedMotion="user">
+      <HomeLoader settled={settled} />
       <div className="site">
         <a className="skip" href="#content">
-          跳至主要內容
+          {t('跳至主要內容', 'Skip to content')}
         </a>
         <Header reading={reading} />
         <main id="content" className="site-width">
           {collection ? (
             <div id="reader" className="reader" tabIndex={-1}>
-              {!article && <h1>{collection.name}</h1>}
+              {!article && <h1>{collectionName(collection, t)}</h1>}
               <Academy key={collection.id} collection={collection} article={article} />
             </div>
           ) : (
             <>
-              <Hero />
+              <Hero onModuleSettled={onModuleSettled} />
               <Background />
               <Projects
                 hash={hash}
@@ -228,7 +236,7 @@ export default function Portfolio() {
         <footer className="site-width site-footer">
           <span>© {new Date().getFullYear()} Harry Ju</span>
           <a href="#about">
-            回到首頁 <ArrowUp />
+            {t('回到首頁', 'Back to top')} <ArrowUp />
           </a>
         </footer>
       </div>

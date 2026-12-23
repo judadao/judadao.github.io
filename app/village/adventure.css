@@ -54,6 +54,10 @@
 }
 #village .expertise h4 { grid-row: auto; }
 #village .expertise article { row-gap: .6em; }
+.skill-cases { grid-column: 1 / -1; color: var(--copy); line-height: 1.6; }
+.skill-cases summary { cursor: pointer; font-weight: 600; color: var(--wax); }
+.skill-cases .skill-examples { margin: .5em 0 0; padding-left: 1.3em; }
+.skill-cases .skill-examples strong { color: var(--ink); }
 #village .work .overview {
   border-color: var(--wax);
   background: linear-gradient(100deg, #c2d9bc63, #d3dfaf24);
@@ -217,6 +221,18 @@
 .town-heading small::after { transform: scaleX(-1); }
 .town-heading strong { font: 800 clamp(34px,5.9dvh,76px)/1.45 var(--serif); letter-spacing: .27em; padding-left: .27em; }
 
+.street {
+  --town-sky: url('/assets/ember/night-sky.webp');
+  --town-street: url('/assets/ember/night-street.webp');
+  --town-trees: url('/assets/ember/maples.webp');
+}
+@media (max-width: 2048px) {
+  .street {
+    --town-sky: url('/assets/optimized/night-sky.webp');
+    --town-street: url('/assets/optimized/night-street.webp');
+    --town-trees: url('/assets/optimized/maples.webp');
+  }
+}
 .districts {
   position: absolute;
   inset: 0 0 5.5dvh;
@@ -243,12 +259,12 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: url('/assets/ember/night-sky.webp') var(--pos) center/var(--size) 100% no-repeat;
+  background: var(--town-sky) var(--pos) center/var(--size) 100% no-repeat;
   transform-origin: center 84%;
 }
 .scenery::before { scale: 1.035; filter: brightness(1.22); }
 .scenery::after {
-  background-image: url('/assets/ember/night-street.webp');
+  background-image: var(--town-street);
   filter: contrast(1.07) brightness(1.08);
   mask-image: linear-gradient(transparent 12%, black 24%);
 }
@@ -265,7 +281,7 @@
   pointer-events: none;
 }
 .maples {
-  background: url('/assets/ember/maples.webp') var(--pos) center/var(--size) 100% no-repeat;
+  background: var(--town-trees) var(--pos) center/var(--size) 100% no-repeat;
   transform-origin: 50% 80%;
   filter: saturate(1.18) brightness(.84);
 }
@@ -428,7 +444,7 @@
   filter: brightness(1.1) drop-shadow(0 6px 4px #150b0ba8);
 }
 .landmark:active .sign { translate: 0 1px; }
-.exit-village, #village .pack {
+.exit-village, #village .pack, #village .language-switch {
   display: inline-flex;
   gap: .65em;
   align-items: center;
@@ -455,7 +471,7 @@
   top: max(16px,3.5dvh,env(safe-area-inset-top));
   z-index: 1;
 }
-.exit-village:hover, #village .pack:hover {
+.exit-village:hover, #village .pack:hover, #village .language-switch:hover {
   border-color: #ffe7a6;
   box-shadow: 0 0 0 2px #3c2519,inset 0 0 0 3px #d99d4545,0 0 18px #fca93c8c;
 }
@@ -597,7 +613,7 @@
     content: '';
     position: absolute;
     inset: 0 0 48%;
-    background: url('/assets/ember/night-sky.webp') center top / 145% 350% no-repeat;
+    background: var(--town-sky) center top / 145% 350% no-repeat;
     mask-image: linear-gradient(black,transparent);
   }
   .town-heading { top: 16dvh; }
@@ -632,7 +648,7 @@
   }
   .row-1 .maples {
     /* Only the crowns are visible here. The trunks include the occluders for the outer houses. */
-    background-image: url('/assets/ember/maples.webp'), url('/assets/ember/maples.webp');
+    background-image: var(--town-trees), var(--town-trees);
     background-size: 300% 101%, 175% 85%;
     background-position: center bottom, right bottom;
     mask-image: linear-gradient(black 51%, transparent 65%);
@@ -731,14 +747,16 @@
 .resume-prompt::backdrop { background: #1c0e2077; backdrop-filter: blur(4px); }
 .prompt-paper { text-align: center; padding: 30px 20px 24px; }
 #village .prompt-paper p { margin: 8px auto 24px; font-size: 14px; }
-.prompt-paper div { display: flex; gap: 12px; }
+.prompt-paper .resume-options { display: flex; flex-wrap: wrap; gap: 12px; }
 #village .prompt-paper :is(button,a) {
   display: flex; align-items: center; justify-content: center;
   gap: 8px; font-weight: 700; min-height: 46px; flex: 1;
   border: 1px solid var(--edge); border-radius: 6px;
   background: var(--paper); box-shadow: var(--plank);
 }
-#village .prompt-paper a { background: var(--primary); color: #fff6e3; }
+#village .prompt-paper .resume-options a { background: var(--primary); color: #fff6e3; flex-basis: 150px; }
+#village:lang(en) .prompt-paper .resume-options a { flex-basis: 185px; }
+#village .prompt-paper .resume-cancel { margin: 12px auto 0; padding-inline: 28px; }
 #village .prompt-paper :is(button,a):hover { box-shadow: var(--plank-hover); }
 .prompt-paper svg { width: 18px; }
 #village .prompt-paper :focus-visible { outline-offset: 3px; }
@@ -842,4 +860,41 @@
   #village .street *, #village .street *::before { transition: none; }
   .landmark:is(:hover,:focus-visible,:active) .sign { translate: none; }
   .landmark:is(:hover,:focus-visible) .seal { transform: none; }
+}
+
+#village .language-switch { gap: 6px; padding-inline: 12px; letter-spacing: 0; }
+#village .language-switch svg { width: 17px; height: 17px; }
+#village .status-title .language-switch { order: 1; padding: 0 4px; min-height: 34px; background: none; box-shadow: none; border: 0; }
+.room-actions { display: flex; align-items: center; gap: 10px; }
+#village:lang(en) .sign, #village:lang(en) .sign small, #village:lang(en) .town-heading strong { letter-spacing: 0; }
+#village:lang(en) .sign { gap: .45em; }
+#village:lang(en) .skills dt { width: 8em; }
+#village:lang(en) .profile-actions :is(a,button) { letter-spacing: 0; }
+@media (max-width: 530px) {
+  #village .language-switch svg, .status-title .exit-village svg { display: none; }
+  #village .status-title { letter-spacing: 0; gap: 6px; }
+  #village:lang(en) .town-heading strong { font-size: clamp(17px, 5vw, 25px); }
+  #village .town-tools .pack span { display: none; }
+  #village .room-caption { gap: 5px; }
+  #village .room-actions { gap: 6px; }
+  #village .room-actions :is(a,button) { padding-inline: 7px; }
+}
+@media (max-width: 380px) {
+  #village .town-tools .exit-village svg, .room-actions svg { display: none; }
+  #village .status-title::after { margin: 0; }
+  #village .status-title > svg { display: none; }
+  #village .room-caption { font-size: 12px; }
+}
+#village:lang(en) .responsibilities > div { grid-template-columns: 8.5em minmax(0, 1fr); }
+@media (max-width: 620px) {
+  #village:lang(en) .responsibilities > div { grid-template-columns: 1fr; gap: .12em; }
+  #village:lang(en) .article-filters button { flex: none; padding-inline: .55em; }
+}
+@media (max-width: 380px) {
+  #village .pack .status-pointer { right: 50%; top: 100%; transform: translateX(50%) rotate(-90deg); }
+  #village:lang(en) .effects li { gap: 3px; padding-inline: 3px; font-size: 11px; }
+}
+@media (max-height: 450px) and (max-width: 670px) {
+  #village .status-title { letter-spacing: 0; gap: 5px; padding-inline: 3%; }
+  #village .status-title .language-switch svg, #village .status-title .exit-village svg { display: none; }
 }
