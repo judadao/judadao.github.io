@@ -295,22 +295,21 @@
   padding: 0;
   margin: 0;
   gap: 0.55em;
-  color: var(--muted);
-  font-size: min(0.94em, 4.8cqi);
-  font-weight: 500;
+  color: #17645b;
+  font-size: min(0.94em, 4.4cqi);
+  font-weight: 600;
+  flex-wrap: wrap;
   line-height: 1.5;
 }
 @container (min-width: 575px) {
   .expertise article {
-    grid-template-columns: 45% minmax(0, 1fr);
-    column-gap: 3%;
+    grid-template-columns: 47% minmax(0, 1fr);
+    column-gap: 2%;
   }
   .expertise p {
     grid-area: 1 / 2 / 3;
   }
   .technologies {
-    /* Start the tool names at the same inset as the title after its icon. */
-    margin-left: calc((1.35em + 0.6em) * 1.16);
     font-size: inherit;
     gap: 0.42em;
   }
@@ -323,6 +322,17 @@
   align-items: center;
   gap: 0.55em;
   white-space: nowrap;
+}
+@container (width > 730px) {
+  /* Only indent under the heading when all four tools still fit on one line. */
+  .technologies {
+    margin-left: calc((1.35em + 0.6em) * 1.16);
+  }
+}
+@container (max-width: 400px) {
+  .technologies, .technologies li {
+    gap: .32em;
+  }
 }
 .technologies li + li::before {
   content: '';

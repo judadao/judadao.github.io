@@ -25,46 +25,128 @@
   min-height: 100%;
 }
 .journal h2 { font-family: var(--display), 'Noto Serif CJK TC', serif; }
-.inscription {
-  display: flex;
-  gap: 14px;
-  align-items: center;
-  padding: 16px 0;
-  margin: 0 0 1.3em;
-  border-block: 1px solid #a0663f52;
-  font: 600 .95em/1.75 'Noto Serif CJK TC', serif;
-  color: #744323;
+.journal > header {
+  position: relative;
+  border-bottom: 1px solid #ad754b8c;
+  margin-bottom: 1em;
 }
-.inscription::before, .inscription::after {
+.journal > header::after {
   content: '';
-  background: #bd8845;
+  position: absolute;
+  bottom: -5px;
+  left: calc(50% - 4px);
+  width: 8px;
+  height: 8px;
   rotate: 45deg;
-  width: 7px;
-  height: 7px;
-  margin: 0 3px;
-  flex-shrink: 0;
+  background: var(--wax);
+  box-shadow: 0 0 0 2px #ffeab9, 0 0 0 3px #b47e49;
 }
-.inscription::after { margin-left: auto; }
 #village .expertise article, #village .work article {
-  padding: 1.25em;
-  margin-bottom: 1.25em;
-  box-shadow: inset 0 0 0 3px #fff4d2, inset 0 0 0 4px #b8804552, 0 3px 0 #40241c12;
-  border: 1px solid #995a35b0;
-  border-radius: 7px;
-  background: #fff9e577;
+  padding: 1.15em;
+  margin-bottom: 1em;
+  box-shadow: inset 0 0 0 3px #fff5da, inset 0 0 0 4px #ba85484b, 0 3px 0 #40241c0e;
+  border: 1px solid #995a358c;
+  border-radius: 6px;
+  background: linear-gradient(112deg,#fffdf4c2,#fff5dd84);
 }
-#village .expertise h4 svg, #village .entry-icon { color: #94422a; }
+#village .expertise h4 svg, #village .work .entry-icon {
+  color: var(--wax);
+}
 #village .expertise h4 { grid-row: auto; }
-#village .expertise article { row-gap: .75em; }
-#village .expertise h4::after {
-  content: '已習得';
-  font: 600 12px/1.6 var(--sans);
-  color: #fff3cb;
-  background: var(--primary);
-  padding: 2px 8px;
+#village .expertise article { row-gap: .6em; }
+#village .work .overview {
+  border-color: var(--wax);
+  background: linear-gradient(100deg, #c2d9bc63, #d3dfaf24);
+  margin-block: .75em;
+}
+#village .work article { scroll-margin-top: 16px; }
+#village .work article:focus {
+  outline: 2px solid var(--wax);
+  outline-offset: 1px;
+}
+.bookmarks {
+  margin-top: .8em;
+  display: grid;
+  gap: .65em;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+#village .bookmarks button {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  justify-content: center;
+  gap: .75em;
+  border: 1px solid #42302b;
   border-radius: 5px;
-  white-space: nowrap;
-  margin-left: auto;
+  padding: .55em .9em;
+  color: #fff3cd;
+  background: url('/assets/wood-grain.svg'), linear-gradient(120deg,#235d56, #153f41);
+  box-shadow: inset 0 0 0 2px #15413a, inset 0 0 0 3px #d1af717a, 0 2px 1px #48211d50;
+  font-weight: 700;
+  line-height: 1.48;
+  scroll-margin-top: 5.5em;
+}
+.bookmarks small {
+  display: block;
+  font-size: .84em;
+  color: #f7d397;
+  font-weight: 500;
+  letter-spacing: .04em;
+}
+.bookmarks svg { width: 1.5em; height: 1.5em; color: #ffdf9e; }
+.bookmarks svg:last-child { margin-left: auto; width: 1.07em; }
+#village .bookmarks button:is(:hover,:focus-visible) {
+  box-shadow: inset 0 0 0 2px #153229, inset 0 0 0 3px #ffd989, inset 0 0 0 4em #acf6c217, 0 2px 2px #48211d50;
+  outline-offset: 1px;
+}
+#village .work .index-return {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .4em;
+  min-height: 44px;
+  margin: .4em 0 -.55em auto;
+  padding: 0 .45em;
+  font-size: .88em;
+  color: var(--wax);
+  font-weight: 650;
+}
+.index-return svg { width: 1.15em; height: 1.15em; }
+#village .index-return:hover { text-decoration: underline; text-underline-offset: .26em; }
+#village .latest-tools h3 { color: var(--wax); }
+#village .latest-date {
+  font-family: var(--display);
+  color: #85502f;
+  font-size: .86em;
+}
+@media (max-width: 900px), (max-aspect-ratio: 1/1) {
+  #village .work article { scroll-margin-top: calc(69px + env(safe-area-inset-top)); }
+  #village .bookmarks button { scroll-margin-top: calc(174px + env(safe-area-inset-top)); }
+}
+@media (max-width: 620px), (min-width: 901px) and (max-width: 1030px) {
+  .bookmarks { gap: 6px; }
+  #village .bookmarks button {
+    font-size: clamp(12px, 3.65vw, 16px);
+    gap: .2em;
+    padding: .65em .12em;
+    text-align: center;
+  }
+  .bookmarks svg:first-child { display: none; }
+  .bookmarks svg:last-child { margin-left: 0; }
+  .bookmarks small { font-size: max(12px,.84em); }
+}
+@media (max-width: 430px) {
+  .bookmarks svg:last-child { display: none; }
+  #village .bookmarks button { flex-direction: column; gap: 0; }
+  #village .bookmarks button::after {
+    content: '';
+    width: .4em;
+    height: .4em;
+    border: solid #f9cc89;
+    border-width: 0 1px 1px 0;
+    rotate: 45deg;
+    margin-block: .12em .26em;
+  }
 }
 @media (max-width: 900px), (max-aspect-ratio: 1/1) {
   .room-caption { font-size: 13px; padding: 24px 12px 8px; flex-direction: row; justify-content: space-between; }
@@ -74,13 +156,24 @@
 @media (max-width: 620px) {
   .veil { padding: 12px; }
   #village .expertise article, #village .work article { padding: 1em; font-size: .97em; }
-  #village .expertise h4::after { display: none; }
 }
 .project-panel .work { padding-top: 1em; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .room[open] .journal { animation: unfold .22s ease-out; }
+  .room[open] .journal { animation: unfold .32s ease-out; }
+  .room[open] :is(.work, .expertise, .latest) > :is(article,section) {
+    animation: unfold .32s ease-out backwards;
+  }
+  .room[open] :is(.work, .expertise, .latest) > :nth-child(2) { animation-delay: 65ms; }
+  .room[open] :is(.work, .expertise) > :nth-child(3) { animation-delay: 130ms; }
+  .veil:not([hidden]) .notice, .resume-prompt[open] { animation: unfold .23s ease-out; }
+  .veil:not([hidden]) .profile-actions > * { animation: reveal-action .24s ease-out backwards; }
+  .veil:not([hidden]) .profile-actions > :nth-child(2) { animation-delay: 40ms; }
+  .veil:not([hidden]) .profile-actions > :nth-child(3) { animation-delay: 80ms; }
+  .veil:not([hidden]) .profile-actions > :nth-child(4) { animation-delay: 120ms; }
+  .veil:not([hidden]) .profile-actions > :nth-child(5) { animation-delay: 160ms; }
 }
+@keyframes reveal-action { from { opacity: .3; } }
 @keyframes unfold { from { opacity: .45; translate: 0 6px; } }
 
 .street {
@@ -141,6 +234,7 @@
   pointer-events: none;
   inset: auto 0 0;
   height: clamp(88dvh, 52vw, 101dvh);
+  container-type: size;
   bottom: -4.2dvh;
   mask-image: linear-gradient(transparent,black 12%,black 90%,transparent);
 }
@@ -156,7 +250,14 @@
 .scenery::after {
   background-image: url('/assets/ember/night-street.webp');
   filter: contrast(1.07) brightness(1.08);
-  mask-image: linear-gradient(transparent 26%, black 34%);
+  mask-image: linear-gradient(transparent 12%, black 24%);
+}
+/* Keep window lights and the flame attached to the street on wide monitors. */
+@media (min-aspect-ratio: 2/1) {
+  .scenery {
+    height: clamp(101dvh, 44.25vw, 120dvh);
+    bottom: calc(11dvh - clamp(15.15dvh, 6.64vw, 18dvh));
+  }
 }
 .maples, .moonlight {
   position: absolute;
@@ -225,65 +326,73 @@
   border-radius: 48% 48% 8% 8%;
   touch-action: manipulation;
 }
-.landmark .sign::before {
-  content: '';
+.sign-cue {
   position: absolute;
-  bottom: calc(100% + 7px);
   left: 50%;
-  background: #ffe7a6;
-  width: 12px;
-  height: 12px;
-  border: 2px solid #573217;
-  outline: 1px solid #ffc86a;
-  box-shadow: inset 0 0 0 2px #bf7523, 1px 1px 3px #24152d;
-  transform: translateX(-50%) rotate(45deg) scale(.6);
+  bottom: calc(100% + 9px);
+  display: grid;
+  place-items: center;
+  width: 1.2em;
+  height: 1.2em;
+  color: #ffefb1;
+  background: #362032;
+  border: 1px solid #edbb6e;
+  box-shadow: 0 0 0 2px #231422, 0 0 9px 2px #ffc07591;
+  rotate: 45deg;
   opacity: 0;
-  translate: 0 6px;
+  translate: -50% 8px;
   pointer-events: none;
-  transition: opacity .18s, translate .2s ease-out, transform .18s;
+  transition: opacity .18s, translate .22s;
 }
-.landmark:is(:hover,:focus-visible) .sign::before { opacity: 1; translate: 0 0; transform: translateX(-50%) rotate(45deg); }
+.sign-cue svg { width: 1em; height: 1em; rotate: -45deg; stroke-width: 3; }
+.landmark:is(:hover,:focus-visible) .sign-cue { opacity: 1; translate: -50% 0; }
 .sign {
   position: relative;
   min-height: 50px;
-  width: min(73%, 200px);
-  padding: .46em 0;
+  width: min(81%, 222px);
+  padding: .54em 0;
   background: url('/assets/ember/letter.svg') center/100% 100% no-repeat;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: .56em;
+  gap: .72em;
   font: 900 clamp(16px, min(1.4vw, 2.36dvh),23px)/1.45 var(--serif);
   text-shadow: 0 1px 1px #ffefba;
   letter-spacing: .055em;
   text-align: left;
   color: #3c2014;
-  filter: sepia(.22) brightness(.88) drop-shadow(0 3px 3px #090618d9) drop-shadow(0 -4px 8px #e0842836);
+  filter: drop-shadow(0 4px 3px #090618e0);
   transition: translate .25s ease-out, filter .25s;
 }
 .sign small {
   display: block;
-  color: #643819;
+  color: #663313;
   font: 700 clamp(12px, .73em, 17px)/1.55 'Microsoft JhengHei',sans-serif;
   letter-spacing: .1em;
 }
+#village :is(.academy, .profile-actions a[href="#articles"]) { --wax: #963558; }
+#village :is(.armory, .profile-actions a[href="#skills"]) { --wax: #354d8d; }
+#village .landmark.personal { --wax: #186d86; }
+#village :is(.guild, .profile-actions a[href="#projects"]) { --wax: #136559; }
+#village :is(.landmark.resume, .profile-actions a[target="_blank"]) { --wax: #ac3621; }
 .seal {
   position: relative;
   display: grid;
   place-items: center;
-  width: 1.9em;
-  height: 1.9em;
-  background: radial-gradient(circle at 40% 30%,#d85538,#842420 64%,#6a1c1b);
+  width: 2.13em;
+  height: 2.13em;
+  background: radial-gradient(circle at 38% 22%,#ffffff38,transparent 57%,#160b255e 90%), var(--wax);
   border-radius: 55% 45% 51% 46%;
   color: #ffe9a9;
-  box-shadow: inset 0 2px 2px #ffc471c9,0 2px #611b11, 0 4px 4px #693b0e99;
+  box-shadow: inset 0 2px 2px #ffda94a1,0 2px #452120, 0 4px 5px #5c2b0eaa;
+  transition: transform .28s ease-out;
 }
-.seal::before { content: ''; position: absolute; inset: 9%; border: 1px solid #ffcba97a; border-radius: 50%; }
+.seal::before { content: ''; position: absolute; inset: 8%; border: 1px solid #ffe69f9e; border-radius: 50%; }
 .seal svg { width: 1.1em; height: 1.1em; }
-.personal .seal { background: radial-gradient(circle at 40% 30%,#3c8788,#24536a 68%,#142f43); }
+.landmark:is(:hover,:focus-visible) .seal { transform: rotate(-8deg) scale(1.07); }
 .landmark:is(:hover,:focus-visible) .sign {
   translate: 0 -5px;
-  filter: brightness(1.04) drop-shadow(0 6px 4px #150b0ba8);
+  filter: brightness(1.1) drop-shadow(0 6px 4px #150b0ba8);
 }
 .landmark:active .sign { translate: 0 1px; }
 .exit-village, #village .pack {
@@ -325,6 +434,9 @@
   box-shadow: 0 2px #876c4b;
 }
 #village .street :focus-visible { outline: 2px solid #ffda84; outline-offset: 4px; }
+#village .street .landmark:focus-visible { outline: none; }
+.landmark:focus-visible .sign { outline: 2px solid #fff4b1; outline-offset: 1px; }
+.landmark:focus-visible .sign-cue { background: #126052; }
 .maple-leaves { pointer-events: none; position: absolute; inset: 0; overflow: hidden; }
 .maple-leaves i {
   position: absolute;
@@ -352,29 +464,91 @@
   65% { transform: translate(var(--drift),64dvh) rotate(200deg) rotateY(240deg); opacity: .85; }
   100% { transform: translate(5vw,85dvh) rotate(360deg) rotateY(360deg); opacity: 0; }
 }
-@media (max-aspect-ratio: 1/1), (max-width: 680px) and (orientation: portrait) {
-  .town-heading { top: 2.4dvh; width: auto; left: 6vw; }
+/* Keep a continuous street on tablets. A vertical seal fits over the caption on square displays. */
+@media (min-width: 681px) and (2/3 <= aspect-ratio <= 3/2) {
+  .town-heading { top: clamp(7dvh, 24dvh - 12vw, 14dvh); }
+  .districts { bottom: clamp(5.5dvh, 20dvh - 10vw, 13dvh); }
+  .scenery { height: min(88dvh, 66vw); bottom: -2dvh; }
+  .windmill { bottom: 33%; width: 11.8vw; }
+  #village .landmark { height: 53%; }
+  .sign { width: 92%; font-size: clamp(14px, 1.68vw, 20px); gap: .53em; }
+  .pack kbd { display: none; }
+}
+@media (min-width: 681px) and (2/3 <= aspect-ratio <= 11/10) {
+  .street::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 48%;
+    background: url('/assets/ember/night-sky.webp') center top / 145% 350% no-repeat;
+    mask-image: linear-gradient(black,transparent);
+  }
+  .town-heading { top: 16dvh; }
+  .scenery { bottom: 3.2dvh; }
+  .sign {
+    flex-direction: column;
+    gap: .3em;
+    padding: .8em 0;
+    font-size: clamp(15px, 1.95vw, 21px);
+    text-align: center;
+  }
+}
+@media (aspect-ratio < 2/3), (max-width: 680px) and (orientation: portrait) {
+  .town-heading { top: max(2.4dvh,env(safe-area-inset-top)); width: auto; left: 4vw; }
   .town-heading small { font-size: 10px; }
   .town-heading small::before,.town-heading small::after { display: none; }
   .town-heading strong { font-size: clamp(22px,3.8dvh,38px); }
-  .town-tools { top: 2.8dvh; gap: 7px; right: 4vw; }
+  .town-tools { top: max(2.8dvh,env(safe-area-inset-top)); gap: 7px; right: 4vw; }
   #village .town-tools :is(button,a) { padding: 6px 10px; font-size: 13px; gap: 6px; }
-  .pack kbd, .pack span { display: none; }
+  .pack kbd { display: none; }
   .districts { inset: 11% 0 3dvh; grid-template-columns: 1fr; grid-template-rows: repeat(3,1fr); }
   .district { position: relative; --size: 250%; }
   .row-0 { --pos: left; }
-  .row-1 { --pos: center; --size: 383%; }
+  .row-1 { --pos: center; --size: max(105%, 226cqh); }
+  .row-1 .scenery {
+    height: 152%;
+    bottom: -1%;
+    mask-image: linear-gradient(transparent 30%, black 41% 89%, transparent);
+  }
+  .row-1 .scenery::before {
+    background: radial-gradient(ellipse at 50% 76%, #342045 5%, #12152f 54%, transparent 72%);
+  }
+  .row-1 .maples {
+    /* Only the crowns are visible here. The trunks include the occluders for the outer houses. */
+    background-image: url('/assets/ember/maples.webp'), url('/assets/ember/maples.webp');
+    background-size: 300% 101%, 175% 85%;
+    background-position: center bottom, right bottom;
+    mask-image: linear-gradient(black 51%, transparent 65%);
+    filter: saturate(1.24) brightness(.69);
+  }
+  .district:not(.row-1) .scenery::after {
+    background-size: var(--size) clamp(100%, 110cqw, 125%);
+    mask-image: linear-gradient(transparent 3%,black 16%);
+  }
+  .row-1 .scenery::after {
+    /* Keep the portal at the artwork's native aspect, fading the adjacent shops into the trees. */
+    mask-image: linear-gradient(to right, transparent 38%, black 43% 57%, transparent 62%);
+    mask-size: var(--size) 100%;
+    mask-position: center;
+    mask-repeat: no-repeat;
+  }
   .row-2 { --pos: right; }
   .district:not(.row-0) .scenery { display: block; }
   .scenery { height: 121%; bottom: 4%; }
-  .windmill { left: 44%; bottom: 25%; width: min(13vw,7.5dvh); }
+  .windmill { left: 40%; bottom: 33%; width: min(15vw,7.8dvh); }
   #village .landmark { height: 96%; }
-  .sign { width: min(38vw,177px); padding: 5px 0; font-size: clamp(15px, 2dvh,19px); }
+  .sign { width: min(38vw,177px); padding: .31em 0; font-size: clamp(15px, 2dvh,19px); }
   .maple-leaves i { width: 13px; }
   .street .town-tools .pack { min-width: 44px; }
   .moonlight { display: none; }
-  .row-1 .moonlight { display: block; background: none; }
-  .moonlight::before { width: 1.5%; }
+  .row-1 .moonlight { display: block; background: radial-gradient(ellipse at 50% 69%,#703caa48,transparent 39%); }
+  .moonlight::before { width: max(1.25cqh, .6%); }
+}
+@media (aspect-ratio < 2/3) and (min-width: 681px) {
+  .town-heading strong { font-size: 5.6vw; }
+  .town-heading small { font-size: 1.8vw; }
+  #village .town-tools :is(button,a) { font-size: 2vw; padding: .55em 1em; }
+  .sign { width: 28vw; font-size: min(3vw, 30px); }
+  .row-1 .scenery { bottom: -4%; }
 }
 @media (orientation: landscape) and (max-height: 575px) {
   .districts { bottom: 2.5dvh; }
@@ -383,9 +557,9 @@
   .town-heading strong { font-size: 26px; }
   .town-heading small { font-size: 10px; }
   .sign { font-size: 14px; width: 90%; gap: 5px; padding-block: 5px; }
-  .town-tools { top: 9px; right: 12px; gap: 8px; }
+  .town-tools { top: max(9px,env(safe-area-inset-top)); right: max(12px,env(safe-area-inset-right)); gap: 8px; }
   #village .town-tools :is(button,a) { padding: 6px 9px; min-height: 36px; font-size: 13px; }
-  .pack kbd, .pack span { display: none; }
+  .pack kbd { display: none; }
 }
 @media (orientation: landscape) and (max-width: 670px) {
   .sign { font-size: 14px; width: 96%; }
@@ -393,9 +567,25 @@
 }
 @media (max-width: 1070px) and (orientation: landscape) {
   .sign { width: 91%; }
-  .pack span, .pack kbd { display: none; }
+  .pack kbd { display: none; }
 }
-@media (max-width: 340px) { .town-tools .exit-village svg { display: none; } }
+@media (max-width: 400px) {
+  .pack-prefix { display: none; }
+  .street .town-heading strong { font-size: clamp(22px,7vw,27px); }
+  .street .town-heading small { font-size: 9px; }
+}
+@media (max-width: 360px) {
+  .town-tools .exit-village svg { display: none; }
+  #village .street .town-tools :is(a,button) { padding-inline: 7px; }
+}
+@media (min-aspect-ratio: 1/1) and (max-width: 740px) {
+  .town-tools .pack span, .town-heading small::before, .town-heading small::after { display: none; }
+  #village .town-tools .pack { min-width: 40px; }
+}
+@media (max-height: 640px) and (orientation: portrait) {
+  .districts { top: 12%; }
+  .sign { padding-block: 3px; }
+}
 .resume-prompt {
   width: min(430px,89vw);
   max-width: unset;
@@ -419,7 +609,9 @@
 #village .prompt-paper a { background: var(--primary); color: #fff6e3; }
 #village .prompt-paper :is(button,a):hover { box-shadow: var(--plank-hover); }
 .prompt-paper svg { width: 18px; }
-
+#village .prompt-paper :focus-visible { outline-offset: 3px; }
+#village .resume-prompt .status-title > svg { color: #ffd695; }
+#village .profile-actions > :focus-visible { outline-color: #ffda84; outline-offset: 3px; }
 /* The same brass-edged buttons identify navigation in the three interiors. */
 #village .room-nav :is(button, a), #village .room .journal header .room-link,
 #village .portfolio .categories button, #village .collections a,
@@ -454,8 +646,8 @@
   padding: .42em;
   color: #ffe6a9;
   border-radius: 50%;
-  background: radial-gradient(circle at 40% 30%,#b94b39,#74221c 65%,#461619);
-  box-shadow: inset 0 0 0 2px #8f3327,inset 0 0 0 3px #e49c61,0 2px 2px #61341a66;
+  background: radial-gradient(circle at 40% 30%,#ffffff2e,transparent 58%,#230d3470),var(--wax);
+  box-shadow: inset 0 0 0 2px var(--wax),inset 0 0 0 3px #ffdfa198,0 2px 2px #61341a66;
 }
 #village .room .categories { gap: 8px; padding-bottom: 12px; }
 #village .room .categories button { padding-inline: .95em; }
@@ -477,6 +669,16 @@
 #village .room .room-nav { --nav-ink: #ffe8b6; }
 #village .interior:has(.stage[hidden]) .room-nav { background: #171622; }
 @media (min-width: 901px) and (aspect-ratio > 1/1) {
+  #village .armory {
+    --item-gap: clamp(9px, 1.7dvh, 24px);
+    --section-gap: clamp(12px, 2.7dvh, 28px);
+  }
+  #village .armory .expertise article {
+    margin-bottom: 0;
+    padding: clamp(10px, 1.85dvh, 22px) 1.2em;
+    row-gap: .32em;
+  }
+  #village .armory .journal header { margin-bottom: .8em; }
   #village .interior:not(:has(.stage[hidden])) .room-nav {
     background: linear-gradient(#16121dde, #1d18257d 65%, transparent);
   }
@@ -491,7 +693,6 @@
   #village .room .room-nav svg { color: inherit; }
   #village .journal header { gap: 10px; }
   #village .room h2 { font-size: clamp(21px,4vw,28px); }
-  #village .room .inscription { padding-block: .8em; font-size: 14px; gap: 7px; }
 }
 @media (max-width: 620px) {
   #village .room .categories button { padding-inline: .5em; }
@@ -507,5 +708,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   #village .street *, #village .street *::before { transition: none; }
-  .landmark:is(:hover,:focus-visible) .sign { translate: none; }
+  .landmark:is(:hover,:focus-visible,:active) .sign { translate: none; }
+  .landmark:is(:hover,:focus-visible) .seal { transform: none; }
 }

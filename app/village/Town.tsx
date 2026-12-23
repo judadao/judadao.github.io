@@ -1,5 +1,5 @@
-import type { CSSProperties } from 'react';
-import { UserRound } from 'lucide-react';
+import type { CSSProperties, KeyboardEvent } from 'react';
+import { Backpack, ChevronUp } from 'lucide-react';
 import { ExitVillage, stops, type Building } from './Adventure';
 
 type TownProps = {
@@ -11,6 +11,21 @@ type TownProps = {
 
 // Each block occupies its slice of one continuous street. On phones they stack.
 const districts = [stops.slice(0, 2), stops.slice(2, 3), stops.slice(3)];
+
+function moveFocus(event: KeyboardEvent<HTMLDivElement>) {
+  if (event.altKey || event.metaKey || event.ctrlKey) return;
+  const buttons = [...event.currentTarget.querySelectorAll('button')];
+  const index = buttons.indexOf(event.target as HTMLButtonElement);
+  const target = {
+    ArrowLeft: (index + buttons.length - 1) % buttons.length,
+    ArrowRight: (index + 1) % buttons.length,
+    Home: 0,
+    End: buttons.length - 1,
+  }[event.key];
+  if (index < 0 || target === undefined) return;
+  event.preventDefault();
+  buttons[target].focus({ preventScroll: true });
+}
 
 export default function Town({ paused, enter, showProfile, showResume }: TownProps) {
   return (
@@ -28,13 +43,15 @@ export default function Town({ paused, enter, showProfile, showResume }: TownPro
           aria-keyshortcuts="B"
           aria-label="角色狀態"
         >
-          <UserRound />
-          <span>角色狀態</span>
+          <Backpack />
+          <span>
+            <span className="pack-prefix">角色</span>狀態
+          </span>
           <kbd>B</kbd>
         </button>
         <ExitVillage />
       </div>
-      <div className="districts">
+      <div className="districts" onKeyDown={moveFocus}>
         {districts.map((block, index) => (
           <div className={'district row-' + index} key={index}>
             <div className="scenery" aria-hidden="true">
@@ -55,6 +72,9 @@ export default function Town({ paused, enter, showProfile, showResume }: TownPro
                 onClick={() => (id === 'resume' ? showResume() : enter(id))}
               >
                 <span className="sign">
+                  <span className="sign-cue" aria-hidden="true">
+                    <ChevronUp />
+                  </span>
                   <span className="seal">
                     <Icon />
                   </span>

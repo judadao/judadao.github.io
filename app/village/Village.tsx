@@ -53,7 +53,10 @@ export default function Village() {
   const { enter, dialog, building } = useBuilding(() => setOpen(true));
   const resume = useRef<HTMLDialogElement>(null);
   const wasOpen = useRef(false);
-  const showResume = () => resume.current?.showModal();
+  function showResume() {
+    resume.current?.showModal();
+    resume.current?.querySelector<HTMLButtonElement>('.prompt-paper button')?.focus();
+  }
   const status = useRef<HTMLElement>(null);
   const paper = useRef<HTMLDivElement>(null);
   const historyHeading = useRef<HTMLDivElement>(null);
@@ -114,6 +117,22 @@ export default function Village() {
           role="dialog"
           aria-modal="true"
           aria-label="角色狀態"
+          onKeyDown={(event) => {
+            if (event.key !== 'Tab') return;
+            const controls = event.currentTarget.querySelectorAll<HTMLElement>('a[href],button');
+            const first = controls[0];
+            const last = controls[controls.length - 1];
+            if (
+              event.shiftKey &&
+              (event.target === first || event.target === event.currentTarget)
+            ) {
+              event.preventDefault();
+              last.focus();
+            } else if (!event.shiftKey && event.target === last) {
+              event.preventDefault();
+              first.focus();
+            }
+          }}
         >
           <div className="notice">
             <div className="status-title">
@@ -142,7 +161,7 @@ export default function Village() {
                 </div>
                 <div>
                   <h1>Harry Ju</h1>
-                  <div className="origin">楓葉鎮 · 冒險者</div>
+                  <div className="origin">朱達道 · 楓葉鎮</div>
                   <strong>嵌入式機械工匠</strong>
                   <div className="meters" role="group" aria-label="角色狀態">
                     <div className="hp" title="生命值">
@@ -283,6 +302,9 @@ export default function Village() {
         ref={resume}
         aria-labelledby="resume-title"
         aria-describedby="resume-description"
+        onClick={(event) => {
+          if (event.target === event.currentTarget) event.currentTarget.close();
+        }}
       >
         <div className="status-title">
           <ScrollText />

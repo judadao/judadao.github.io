@@ -2,6 +2,8 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
+  ArrowUp,
+  ChevronDown,
   BookOpen,
   ScrollText,
   Compass,
@@ -64,13 +66,36 @@ function Skills() {
   );
 }
 
-function ProjectEntry({ project, children }: { project: Project; children?: React.ReactNode }) {
+const companyWorks = [
+  { project: company[0], name: '通訊模組', skill: '效能調校' },
+  { project: company[1], name: '韌體維護', skill: '根因分析' },
+  { project: company[2], name: '研發盛會', skill: '團隊領導' },
+];
+const personalWorks = [
+  { project: mqtt, name: 'MQTT Mesh', skill: '容錯設計' },
+  { project: rostarly, name: 'Rostarly', skill: '排班演算法' },
+  { project: game, name: 'Ember Souls', skill: 'AI 工具整合' },
+];
+
+function jumpTo(id: string) {
+  const target = document.getElementById(id);
+  if (!target) return;
+  target.focus({ preventScroll: true });
+  target.scrollIntoView({
+    block: 'start',
+    behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+  });
+}
+
+function ProjectEntry({ project, index }: { project: Project; index: number }) {
   const { title, icon: Icon, overview, responsibilities } = project;
   return (
-    <article>
+    <article id={`work-${index}`} tabIndex={-1} aria-labelledby={`title-${index}`}>
       <Icon className="entry-icon" />
       <div>
-        <h3 lang={project === mqtt ? 'en' : undefined}>{title}</h3>
+        <h3 id={`title-${index}`} lang={project === mqtt ? 'en' : undefined}>
+          {title}
+        </h3>
         <p className="overview">{overview}</p>
         <dl className="responsibilities">
           {responsibilities.map(([label, description]) => (
@@ -80,46 +105,28 @@ function ProjectEntry({ project, children }: { project: Project; children?: Reac
             </div>
           ))}
         </dl>
-        {children}
+        {project === mqtt && (
+          <div className="sources">
+            <a target="_blank" rel="noopener" href={mqttLinks.github}>
+              GitHub <ExternalLink />
+            </a>
+            <a target="_blank" rel="noopener" href={mqttLinks.linkedin}>
+              LinkedIn <ExternalLink />
+            </a>
+          </div>
+        )}
+        {project === rostarly && <SchedulingDemo />}
+        {project === game && <GameShowcase />}
+        <button className="index-return" onClick={() => jumpTo(`bookmark-${index}`)}>
+          <ArrowUp /> 回到書籤
+        </button>
       </div>
     </article>
   );
 }
 
-function CompanyWork() {
-  return (
-    <div className="work">
-      {company.map((project) => (
-        <ProjectEntry key={project.title} project={project} />
-      ))}
-    </div>
-  );
-}
-
-function PersonalProjects() {
-  return (
-    <div className="work personal">
-      <ProjectEntry project={mqtt}>
-        <div className="sources">
-          <a target="_blank" rel="noopener" href={mqttLinks.github}>
-            GitHub <ExternalLink />
-          </a>
-          <a target="_blank" rel="noopener" href={mqttLinks.linkedin}>
-            LinkedIn <ExternalLink />
-          </a>
-        </div>
-      </ProjectEntry>
-      <ProjectEntry project={rostarly}>
-        <SchedulingDemo />
-      </ProjectEntry>
-      <ProjectEntry project={game}>
-        <GameShowcase />
-      </ProjectEntry>
-    </div>
-  );
-}
-
 function Projects({ side, onSelect }: { side: boolean; onSelect: (side: boolean) => void }) {
+  const works = side ? personalWorks : companyWorks;
   const panel = useRef<HTMLDivElement>(null);
   const [panelTop, setPanelTop] = useState<number>();
 
@@ -162,7 +169,28 @@ function Projects({ side, onSelect }: { side: boolean; onSelect: (side: boolean)
             panelTop === undefined ? undefined : `calc(100dvh - ${panelTop}px - var(--end-pad))`,
         }}
       >
-        {side ? <PersonalProjects /> : <CompanyWork />}
+        <nav className="bookmarks" aria-label="作品書籤">
+          {works.map(({ project, name, skill }, index) => (
+            <button
+              key={name}
+              id={`bookmark-${index}`}
+              aria-controls={`work-${index}`}
+              onClick={() => jumpTo(`work-${index}`)}
+            >
+              <project.icon />
+              <span>
+                {name}
+                <small>{skill}</small>
+              </span>
+              <ChevronDown />
+            </button>
+          ))}
+        </nav>
+        <div className={side ? 'work personal' : 'work'}>
+          {works.map(({ project }, index) => (
+            <ProjectEntry key={project.title} project={project} index={index} />
+          ))}
+        </div>
       </div>
     </>
   );
@@ -182,6 +210,7 @@ function getBuilding(hash: string): Building | undefined {
 
 export function useBuilding(showProfile: () => void) {
   const ref = useRef<HTMLDialogElement>(null);
+  const entrance = useRef<HTMLButtonElement | null>(null);
   const [route, setRoute] = useState('');
   const building = getBuilding(route);
   const latest = route === '#articles';
@@ -192,6 +221,7 @@ export function useBuilding(showProfile: () => void) {
     ) ?? collections[0];
 
   function enter(next: Building | 'personal') {
+    entrance.current = document.querySelector(`.street .landmark.${next}`);
     const path = next === 'personal' ? '#projects/personal' : destinations[next].path;
     // A repeated click on the current hash does not dispatch hashchange.
     setRoute(path);
@@ -218,7 +248,13 @@ export function useBuilding(showProfile: () => void) {
     const dialog = ref.current;
     if (!dialog) return;
     if (!building) {
-      if (dialog.open) dialog.close();
+      if (dialog.open) {
+        dialog.close();
+        const button =
+          entrance.current ?? document.querySelector<HTMLButtonElement>('.street .pack');
+        button?.focus({ preventScroll: true });
+        entrance.current = null;
+      }
       return;
     }
     if (!dialog.open) dialog.showModal();
@@ -262,6 +298,19 @@ export function useBuilding(showProfile: () => void) {
       ref={ref}
       className={`room ${building ?? ''}${portfolio ? ' portfolio' : ''}`}
       aria-labelledby="room-title"
+      onKeyDown={(event) => {
+        if (
+          event.key.toLowerCase() !== 'b' ||
+          event.repeat ||
+          event.altKey ||
+          event.ctrlKey ||
+          event.metaKey ||
+          (event.target as HTMLElement).closest('input,textarea,select,[contenteditable]')
+        )
+          return;
+        event.stopPropagation();
+        leave(true);
+      }}
       onCancel={(event) => {
         event.preventDefault();
         leave();
@@ -305,13 +354,6 @@ export function useBuilding(showProfile: () => void) {
               </h2>
               {switchRoom}
             </header>
-            <div className="inscription">
-              {skills
-                ? '「工匠的手藝，是在一次次試煉裡鍛出來的。」—— 鍛造師'
-                : building === 'guild'
-                  ? '「這裡收藏著 Harry 和夥伴們打造的作品。」—— 公會長'
-                  : '「冒險者，來翻翻架上的技術卷宗和旅途日誌吧。」—— 守書人'}
-            </div>
             {building === 'guild' && (
               <Projects side={route === '#projects/personal'} onSelect={selectProject} />
             )}

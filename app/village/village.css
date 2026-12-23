@@ -670,14 +670,12 @@
   color: var(--muted);
   flex-shrink: 0;
 }
-#village .profile-actions a[href='#skills'] > svg:first-child {
-  color: #374e68;
-}
-#village .profile-actions a[href='#projects'] > svg:first-child {
-  color: #1c605d;
-}
-#village .profile-actions a[target='_blank'] > svg:first-child {
-  color: #933f30;
+#village .profile-actions a > svg:first-child {
+  color: #ffedbd;
+  background: radial-gradient(circle at 38% 22%, #ffffff30, transparent 57%, #160b255e 90%), var(--wax);
+  box-shadow: inset 0 0 0 2px var(--wax), inset 0 0 0 3px #ffdfa198, 0 2px 2px #61341a55;
+  padding: .45em;
+  border-radius: 50%;
 }
 .profile-actions .chevron,
 .profile-actions small {
@@ -733,7 +731,7 @@
   #village .profile-actions :is(a,button) > svg:first-child {
     width: 1.55em;
     height: 1.55em;
-    padding: 0;
+    padding: .24em;
   }
   #village .profile-actions :is(a,button):nth-child(-n+3) {
     grid-column: span 2;
@@ -840,7 +838,7 @@
   #village .profile-actions :is(a,button) > svg:first-child {
     width: 1.55em;
     height: 1.55em;
-    padding: 0;
+    padding: .24em;
   }
   .paper {
     font-size: 13px;
