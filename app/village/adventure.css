@@ -278,19 +278,52 @@
     radial-gradient(ellipse 2.1% 4.2% at 89.9% 58.4%, #ffe69c9c, #ff943b35 55%, transparent);
   mix-blend-mode: screen;
 }
-.moonlight::before {
+/* The flame sits on the lip of the brazier at 52.2% of the street artwork. */
+.portal-flame {
+  position: absolute;
+  bottom: 47.8%;
+  left: 50%;
+  translate: -50%;
+  width: 3.1%;
+  height: 6.5%;
+  transform-origin: 50% 100%;
+  isolation: isolate;
+}
+.portal-flame::before, .portal-flame::after {
   content: '';
   position: absolute;
-  bottom: 48%;
-  left: 50%;
-  width: .57%;
-  height: 3.9%;
-  translate: -50%;
-  background: radial-gradient(ellipse at 50% 80%,white 7%,#63f2ff 32%,#005aff 71%);
-  border-radius: 87% 13% 58% 42% / 75% 62% 38% 25%;
-  box-shadow: 0 0 5px #316eff,0 0 15px #047fff,0 0 22px 5px #095aff;
-  transform-origin: center bottom;
+  pointer-events: none;
 }
+.portal-flame::before {
+  inset: -12% -34% -38%;
+  background: radial-gradient(ellipse at 50% 63%, #0083ffd9, #0047ff50 32%, transparent 68%);
+}
+.portal-flame::after {
+  z-index: -1;
+  inset: 91% -2% -10%;
+  background: radial-gradient(ellipse, #dcffff 7%, #43ddff99 38%, #108bff3d 57%, transparent 72%);
+}
+.portal-flame svg {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.portal-flame path { transform-origin: 50% 99%; }
+.portal-flame i {
+  position: absolute;
+  bottom: 30%;
+  left: 29%;
+  width: max(1.25px, 4.4%);
+  height: max(1.6px, 6.6%);
+  background: #9cffff;
+  box-shadow: 0 0 4px #168eff;
+  border-radius: 80% 20% 50% 50%;
+  opacity: 0;
+  --drift: -410%;
+}
+.portal-flame i:nth-of-type(2) { left: 74%; --drift: 320%; }
+.portal-flame i:nth-of-type(3) { left: 52%; --drift: 175%; }
 .windmill {
   position: absolute;
   width: min(9.4vw, 17.9dvh);
@@ -450,12 +483,42 @@
 @media (prefers-reduced-motion: no-preference) {
   .windmill img { animation: sails-turn 28s linear infinite; }
   .maples { animation: wind 6s ease-in-out infinite alternate; }
-  .moonlight::before { animation: firelight .43s ease-in-out infinite alternate; }
+  .portal-flame { transition: scale .35s ease-out; }
+  .districts:has(.landmark.personal:is(:hover,:focus-visible)) .portal-flame { scale: 1.1 1.16; }
+  .portal-flame path {
+    animation: flame-flow 1.13s linear infinite, flame-lick 1.56s ease-in-out infinite;
+  }
+  .portal-flame .flame-left { animation-duration: .87s, 1.1s; animation-delay: -.32s; }
+  .portal-flame .flame-right { animation-duration: .93s, 1.52s; animation-delay: -.78s; }
+  .portal-flame .flame-core { animation-duration: .79s, 1.37s; animation-delay: -.49s; }
+  .portal-flame::before { animation: firelight 1.63s ease-in-out infinite alternate; }
+  .portal-flame i { animation: spark-rise 1.84s ease-out -.44s infinite; }
+  .portal-flame i:nth-of-type(2) { animation-duration: 1.53s; animation-delay: -1.1s; }
+  .portal-flame i:nth-of-type(3) { animation-duration: 2.36s; animation-delay: -1.83s; }
   .maple-leaves i { animation: maple-fall linear infinite; }
-  .street[inert] *,.street[inert] .scenery::before { animation-play-state: paused; }
+  .street[inert] *, .street[inert] .portal-flame::before { animation-play-state: paused; }
 }
 @keyframes sails-turn { to { rotate: 1turn; } }
-@keyframes firelight { 0% { transform: skewX(-5deg) scaleY(.76); } 62% { transform: skewX(7deg) scaleY(1.03); } 100% { transform: scaleX(.84) scaleY(.88); } }
+/* The base never moves. The bend travels up the flame and dissipates at its tip. */
+@keyframes flame-flow {
+  22% { d: path('M35 99 C26 84 16 69 42 47 C57 34 44 23 40 12 C67 37 66 42 63 52 C56 73 89 75 61 99 Z'); }
+  46% { d: path('M35 99 C7 72 36 61 45 42 C53 24 40 12 51 6 C48 25 81 43 65 69 C60 79 71 92 61 99 Z'); }
+  72% { d: path('M35 99 C26 83 44 71 37 54 C31 38 52 20 65 14 C42 37 60 52 71 66 C82 79 75 94 61 99 Z'); }
+}
+@keyframes flame-lick {
+  0%, 100% { transform: scale(.95,1.02) skewX(-2deg); }
+  19% { transform: scale(1.05,.81) skewX(4deg); }
+  39% { transform: scale(.95,1.07) skewX(3deg); }
+  69% { transform: scale(1.03,.91) skewX(-4deg); }
+  85% { transform: scale(1.1,.95) skewX(-2deg); }
+}
+@keyframes firelight { 0%, 64% { opacity: .68; } 32%, 100% { opacity: 1; } }
+@keyframes spark-rise {
+  0% { opacity: 0; transform: translate(0, 0) scale(.45); }
+  14% { opacity: .98; }
+  38% { opacity: .88; transform: translate(var(--drift), -858%) rotate(28deg); }
+  72%, 100% { opacity: 0; transform: translate(0, -1650%) scale(.2) rotate(-30deg); }
+}
 @keyframes wind { from { rotate: -.6deg; } to { rotate: .55deg; } }
 @keyframes maple-fall {
   0% { transform: translate(0,0) rotate(0) rotateY(0); opacity: 0; }
@@ -541,7 +604,7 @@
   .street .town-tools .pack { min-width: 44px; }
   .moonlight { display: none; }
   .row-1 .moonlight { display: block; background: radial-gradient(ellipse at 50% 69%,#703caa48,transparent 39%); }
-  .moonlight::before { width: max(1.25cqh, .6%); }
+  .row-1 .portal-flame { width: max(3.255%, 7cqh); }
 }
 @media (aspect-ratio < 2/3) and (min-width: 681px) {
   .town-heading strong { font-size: 5.6vw; }

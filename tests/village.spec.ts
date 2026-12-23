@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test.use({ reducedMotion: 'reduce' });
+test.use({ contextOptions: { reducedMotion: 'reduce' } });
 
 for (const [width, height] of [
   [1280, 720],
@@ -78,4 +78,40 @@ test('typing b into the catalog keeps the search open', async ({ page }) => {
   await search.pressSequentially('broker');
   await expect(search).toHaveValue('broker');
   await expect(page.locator('#status')).toBeHidden();
+});
+
+test('the portal flame stays on the brazier, respects motion settings and lets clicks through', async ({
+  page,
+}) => {
+  await page.goto('/rpg');
+  const flame = page.locator('.portal-flame:visible');
+  const portal = page.locator('.landmark.personal');
+  for (const [width, height] of [
+    [1280, 720],
+    [390, 844],
+    [768, 1024],
+    [2560, 1080],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await expect(flame).toHaveCount(1);
+    const box = (await flame.boundingBox())!;
+    const scene = (await page.locator('.moonlight:visible').boundingBox())!;
+    expect(Math.abs(box.x + box.width / 2 - width / 2)).toBeLessThan(1);
+    expect(Math.abs(box.y + box.height - (scene.y + scene.height * 0.522))).toBeLessThan(1);
+    expect(await flame.evaluate((el) => el.getAnimations({ subtree: true }).length)).toBe(0);
+  }
+
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  const paths = flame.locator('path');
+  await expect(paths.first()).toHaveCSS('animation-play-state', /running/);
+  const box = (await flame.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await expect(portal).toHaveCSS('cursor', 'pointer');
+  await expect.poll(async () => (await flame.boundingBox())!.height).toBeGreaterThan(box.height);
+  await page.mouse.down();
+  await page.mouse.up();
+  await expect(page).toHaveURL(/#projects\/personal$/);
+  await expect(paths.first()).toHaveCSS('animation-play-state', /paused/);
+  await page.keyboard.press('Escape');
+  await expect(paths.first()).toHaveCSS('animation-play-state', /running/);
 });

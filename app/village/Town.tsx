@@ -12,6 +12,42 @@ type TownProps = {
 // Each block occupies its slice of one continuous street. On phones they stack.
 const districts = [stops.slice(0, 2), stops.slice(2, 3), stops.slice(3)];
 
+// The continuous street and the portrait portal row each have a different light layer.
+function PortalFlame({ row }: { row: number }) {
+  const gradient = `portal-fire-${row}`;
+  const tongue =
+    'M35 99 C15 76 47 59 39 36 C34 21 46 10 59 2 C43 26 75 39 66 61 C62 74 84 84 61 99 Z';
+  return (
+    <span className="portal-flame">
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id={gradient} x1="0" y1="1" x2="0" y2="0">
+            <stop stopColor="#92ffff" />
+            <stop offset=".26" stopColor="#15ceff" />
+            <stop offset=".64" stopColor="#0364ff" />
+            <stop offset="1" stopColor="#2916ff" stopOpacity=".74" />
+          </linearGradient>
+        </defs>
+        <g fill={`url(#${gradient})`}>
+          <g transform="translate(56 35) scale(-.56 .65) skewX(-4)">
+            <path className="flame-left" d={tongue} />
+          </g>
+          <g transform="translate(43 50) scale(.5 .5) skewX(-2)">
+            <path className="flame-right" d={tongue} />
+          </g>
+          <path className="flame-main" d={tongue} />
+        </g>
+        <g transform="translate(74 39) scale(-.48 .61)">
+          <path className="flame-core" fill="#edffff" d={tongue} />
+        </g>
+      </svg>
+      <i />
+      <i />
+      <i />
+    </span>
+  );
+}
+
 function moveFocus(event: KeyboardEvent<HTMLDivElement>) {
   if (event.altKey || event.metaKey || event.ctrlKey) return;
   const buttons = [...event.currentTarget.querySelectorAll('button')];
@@ -56,7 +92,7 @@ export default function Town({ paused, enter, showProfile, showResume }: TownPro
           <div className={'district row-' + index} key={index}>
             <div className="scenery" aria-hidden="true">
               <span className="maples" />
-              <span className="moonlight" />
+              <span className="moonlight">{index < 2 && <PortalFlame row={index} />}</span>
               {index === 0 && (
                 <span className="windmill">
                   <img src="/assets/ember/sails.png" alt="" draggable={false} />
