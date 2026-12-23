@@ -4,6 +4,7 @@ import { ExitVillage, stops, type Building } from './Adventure';
 
 type TownProps = {
   paused: boolean;
+  showStatusHint: boolean;
   enter: (id: Building | 'personal') => void;
   showProfile: () => void;
   showResume: () => void;
@@ -11,6 +12,29 @@ type TownProps = {
 
 // Each block occupies its slice of one continuous street. On phones they stack.
 const districts = [stops.slice(0, 2), stops.slice(2, 3), stops.slice(3)];
+
+function StatusPointer() {
+  return (
+    <svg
+      className="status-pointer"
+      viewBox="0 0 40 24"
+      aria-hidden="true"
+      shapeRendering="crispEdges"
+    >
+      <g>
+        <path fill="#23142c" d="M1 8h6V6h4V4h5V3h5v2h2v2h9v1h2v5h-2v1h-9v3h-2v3h-3v2H9v-1H1z" />
+        <path fill="#bf8360" d="M7 10h2V8h4V6h4V5h3v3h11v1h1v3H20v4h-2v3h-2v1h-6v-2H7z" />
+        <path fill="#ffedb6" d="M8 10h2V8h4V6h4V5h2v2h-3v2h14v2H18v2h2v2h-4v1h2v2h-7v-1H8z" />
+        <path fill="#fffef0" d="M9 11h3V9h3V7h2v2h14v1H16v2h-3v2H9z" />
+        <path fill="#975339" d="M16 11h4v1h-4zm-1 4h4v1h-4z" />
+        <path fill="#552842" d="M6 9h3v11H6z" />
+        <path fill="#dc8b32" d="M2 9h5v11H2z" />
+        <path fill="#ffdb71" d="M2 9h5v3H2zm0 8h5v2H2z" />
+        <path fill="#36cbb8" d="M3 13h3v3H3z" />
+      </g>
+    </svg>
+  );
+}
 
 // The continuous street and the portrait portal row each have a different light layer.
 function PortalFlame({ row }: { row: number }) {
@@ -63,7 +87,13 @@ function moveFocus(event: KeyboardEvent<HTMLDivElement>) {
   buttons[target].focus({ preventScroll: true });
 }
 
-export default function Town({ paused, enter, showProfile, showResume }: TownProps) {
+export default function Town({
+  paused,
+  enter,
+  showProfile,
+  showResume,
+  showStatusHint,
+}: TownProps) {
   return (
     <nav className="street" aria-label="探索楓葉鎮" inert={paused} aria-hidden={paused}>
       <div className="town-heading">
@@ -72,7 +102,7 @@ export default function Town({ paused, enter, showProfile, showResume }: TownPro
       </div>
       <div className="town-tools">
         <button
-          className="pack"
+          className={showStatusHint ? 'pack inviting' : 'pack'}
           onClick={showProfile}
           aria-controls="status"
           aria-haspopup="dialog"
@@ -84,6 +114,7 @@ export default function Town({ paused, enter, showProfile, showResume }: TownPro
             <span className="pack-prefix">角色</span>狀態
           </span>
           <kbd>B</kbd>
+          {showStatusHint && <StatusPointer />}
         </button>
         <ExitVillage />
       </div>

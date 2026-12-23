@@ -49,6 +49,7 @@ function MoxaTenure({ open }: { open: boolean }) {
 
 export default function Village() {
   const [open, setOpen] = useState(false);
+  const [showStatusHint, setShowStatusHint] = useState(true);
   const [historyOpen, setHistoryOpen] = useState(false);
   const { enter, dialog, building } = useBuilding(() => setOpen(true));
   const resume = useRef<HTMLDialogElement>(null);
@@ -88,8 +89,10 @@ export default function Village() {
     return () => window.removeEventListener('keydown', key);
   }, []);
   useEffect(() => {
-    if (open) status.current?.focus({ preventScroll: true });
-    else if (wasOpen.current && !building)
+    if (open) {
+      setShowStatusHint(false);
+      status.current?.focus({ preventScroll: true });
+    } else if (wasOpen.current && !building)
       document.querySelector<HTMLButtonElement>('.pack')?.focus({ preventScroll: true });
     wasOpen.current = open;
   }, [open, building]);
@@ -97,6 +100,7 @@ export default function Village() {
     <main id="village" lang="zh-Hant" className={open ? 'expanded' : 'collapsed'}>
       <Town
         paused={open || !!building}
+        showStatusHint={showStatusHint}
         enter={enter}
         showProfile={() => setOpen(true)}
         showResume={showResume}

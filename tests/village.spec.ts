@@ -115,3 +115,40 @@ test('the portal flame stays on the brazier, respects motion settings and lets c
   await page.keyboard.press('Escape');
   await expect(paths.first()).toHaveCSS('animation-play-state', /running/);
 });
+
+test('the status hint is clickable and retires after opening the profile by any route', async ({
+  page,
+}) => {
+  const hint = page.locator('.status-pointer');
+  const profile = page.locator('#status');
+  const pack = page.locator('.pack');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/rpg');
+  await expect(hint).toBeVisible();
+  await expect(hint.locator('g')).toHaveCSS('animation-name', 'none');
+  await expect(pack).toHaveAccessibleName('角色狀態');
+  await hint.click();
+  await expect(profile).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(pack).toBeFocused();
+  await expect(hint).toHaveCount(0);
+
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.reload();
+  await expect(hint.locator('g')).toHaveCSS('animation-name', 'status-point');
+  await expect(pack.locator('kbd')).toHaveText('B');
+  await page.keyboard.press('b');
+  await expect(profile).toBeFocused();
+  await page.keyboard.press('b');
+  await expect(pack).toBeFocused();
+  await expect(hint).toHaveCount(0);
+
+  await page.reload();
+  await page.locator('.landmark.guild').click();
+  await page.locator('.room-nav').getByRole('button', { name: '角色狀態' }).click();
+  await expect(profile).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(pack).toBeFocused();
+  await expect(hint).toHaveCount(0);
+});

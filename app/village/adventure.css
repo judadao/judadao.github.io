@@ -466,6 +466,61 @@
   padding: .1em .4em;
   box-shadow: 0 2px #876c4b;
 }
+.pack { position: relative; }
+.pack.inviting kbd {
+  color: #432510;
+  background: linear-gradient(#fff5be, #e9ac4d);
+  border-color: #ffdf88;
+  box-shadow: 0 2px #985626, inset 0 1px #fffbe5, 0 0 9px #ffba4d80;
+  text-shadow: 0 1px #fff5c5;
+}
+.pack.inviting::before, .pack.inviting::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+}
+.pack.inviting::before {
+  inset: -1px;
+  border: 1px solid #ffdc8d;
+  border-radius: inherit;
+  box-shadow: inset 0 0 8px #ffac3638, 0 0 12px #ffb44687;
+}
+.pack.inviting::after {
+  top: -6px;
+  right: 8px;
+  width: 12px;
+  height: 12px;
+  background: #fff5b8;
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+}
+/* Animate just the glove inside a stationary extension of the button's click area. */
+.pack .status-pointer {
+  position: absolute;
+  top: 0;
+  right: 100%;
+  width: 44px;
+  height: 100%;
+  filter: drop-shadow(0 2px 1px #090714) drop-shadow(0 0 4px #f9ad464d);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pack.inviting::before { animation: status-glow 2.8s ease-in-out infinite; }
+  .pack.inviting::after { animation: status-glint 2.8s ease-in-out infinite; }
+  .status-pointer g { animation: status-point 2.8s ease-in-out infinite; }
+  .street[inert] .pack::before, .street[inert] .pack::after { animation-play-state: paused; }
+}
+@keyframes status-point {
+  0%, 50%, 100% { transform: translateX(0); }
+  16%, 36% { transform: translateX(4px); }
+  26% { transform: translateX(1px); }
+}
+@keyframes status-glow {
+  0%, 72%, 100% { opacity: .38; }
+  25%, 38% { opacity: 1; }
+}
+@keyframes status-glint {
+  0%, 62%, 100% { opacity: 0; transform: scale(.35); }
+  33% { opacity: 1; transform: scale(1.05); }
+}
 #village .street :focus-visible { outline: 2px solid #ffda84; outline-offset: 4px; }
 #village .street .landmark:focus-visible { outline: none; }
 .landmark:focus-visible .sign { outline: 2px solid #fff4b1; outline-offset: 1px; }
@@ -632,18 +687,32 @@
   .sign { width: 91%; }
   .pack kbd { display: none; }
 }
-@media (max-width: 400px) {
+@media (max-width: 450px) {
   .pack-prefix { display: none; }
-  .street .town-heading strong { font-size: clamp(22px,7vw,27px); }
+  .street .town-heading strong { font-size: clamp(22px,7vw,30px); }
+}
+@media (max-width: 450px), (max-height: 575px), (orientation: landscape) and (max-width: 870px) {
+  .pack .status-pointer { width: 35px; }
+}
+@media (max-width: 400px) {
   .street .town-heading small { font-size: 9px; }
 }
 @media (max-width: 360px) {
   .town-tools .exit-village svg { display: none; }
   #village .street .town-tools :is(a,button) { padding-inline: 7px; }
 }
-@media (min-aspect-ratio: 1/1) and (max-width: 740px) {
-  .town-tools .pack span, .town-heading small::before, .town-heading small::after { display: none; }
+@media (orientation: landscape) and (max-width: 1024px) {
+  .town-heading small::before, .town-heading small::after { display: none; }
+}
+@media (orientation: landscape) and (max-width: 870px) {
+  #village .town-tools :is(button,a) { padding: 6px 9px; font-size: 13px; }
+}
+@media (orientation: landscape) and (max-width: 740px) {
+  .town-tools .pack span { display: none; }
   #village .town-tools .pack { min-width: 40px; }
+}
+@media (orientation: landscape) and (max-width: 560px) {
+  .town-heading { width: auto; left: 4vw; }
 }
 @media (max-height: 640px) and (orientation: portrait) {
   .districts { top: 12%; }
