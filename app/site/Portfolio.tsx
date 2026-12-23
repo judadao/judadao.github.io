@@ -1,14 +1,15 @@
 'use client';
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { ArrowUp, ArrowUpRight, FileText, Gamepad2, Menu, Plus, X } from 'lucide-react';
+import { ArrowUp, ArrowUpRight, FileText, Gamepad2, Menu, X } from 'lucide-react';
 import { inView, MotionConfig, useReducedMotion } from 'motion/react';
 import { BorderBeam } from 'border-beam';
-import { history, skillGroups } from '../profile';
+import { history } from '../profile';
 import { Academy, LatestArticles } from '../village/Academy';
 import { articles, collections, collectionPath } from '../village/articles';
 import Hero, { Contact, Location } from './Hero';
 import { AnimatedNav, Chapter } from './interactions';
+import Expertise from './Expertise';
 import Projects from './Projects';
 
 const sections = [
@@ -140,95 +141,6 @@ function Background() {
       </section>
       <Expertise />
     </>
-  );
-}
-
-const expertise = skillGroups.flatMap((group) => group.items);
-function Instrument({ index }: { index: number }) {
-  const { icon: Icon, tools } = expertise[index];
-  return (
-    <div className="skill-visual" aria-hidden="true">
-      <svg viewBox="0 0 400 270" fill="none">
-        <g stroke="currentColor" strokeWidth=".8">
-          <circle cx="200" cy="135" r="118" strokeDasharray="1 4" />
-          <circle cx="200" cy="135" r="103" opacity=".5" />
-          <circle
-            cx="200"
-            cy="135"
-            r="66"
-            strokeDasharray="1 6"
-            strokeWidth="8"
-            className="ticker"
-          />
-        </g>
-        <g key={index} className="instrument-labels">
-          {tools.map((tool, i) => {
-            const side = i % 2 === 0 ? -1 : 1;
-            const line = i < 2 ? -1 : 1;
-            const x = 200 + side * 91;
-            const y = 135 + line * 68;
-            return (
-              <g key={tool}>
-                <path
-                  d={`M${200 + side * 36} ${135 + line * 24} L${x} ${y} h${side * 80}`}
-                  stroke="currentColor"
-                />
-                <circle cx={x} cy={y} r="3.4" />
-                <text x={x + side * 6} y={y - 10} textAnchor={side === 1 ? 'start' : 'end'}>
-                  {tool}
-                </text>
-              </g>
-            );
-          })}
-        </g>
-      </svg>
-      <Icon key={index} />
-    </div>
-  );
-}
-
-function Expertise() {
-  const [active, setActive] = useState(0);
-  const [expanded, setExpanded] = useState(true);
-  return (
-    <section id="skills" className="site-section skill-showcase">
-      <div className="section-intro">
-        <Chapter number="02" en="Expertise">
-          技術專長
-        </Chapter>
-        <Instrument index={active} />
-      </div>
-      <div className="disciplines">
-        {expertise.map(({ icon: Icon, title, tools, detail }, i) => (
-          <div className="discipline" key={title} data-selected={expanded && i === active}>
-            <h3>
-              <button
-                aria-expanded={expanded && i === active}
-                aria-controls={'skill-' + i}
-                onClick={() => {
-                  setExpanded(i !== active || !expanded);
-                  setActive(i);
-                }}
-              >
-                <Icon />
-                {title}
-                <Plus />
-              </button>
-            </h3>
-            <div className="skill-stack" aria-label={title + '的技術'}>
-              {tools.map((tool) => (
-                <span key={tool}>{tool}</span>
-              ))}
-            </div>
-            <div className="skill-copy" id={'skill-' + i} aria-hidden={!expanded || active !== i}>
-              <div>
-                <p>{detail}</p>
-              </div>
-            </div>
-          </div>
-        ))}
-      </div>
-    </section>
   );
 }
 

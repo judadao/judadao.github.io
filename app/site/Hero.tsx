@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ArrowDown, ArrowDownRight, Check, Copy, Download, Mail, Pause, Play } from 'lucide-react';
 import { CopyButton, CopyButtonIcon } from '@animate-ui/react/primitives/buttons/copy';
-import { mqttLinks } from '../profile';
+import { moxaPeriod, moxaTenureAt, mqttLinks, protocols } from '../profile';
 import Circuit from './Circuit';
 import { BlurText } from './interactions';
 
@@ -125,6 +125,35 @@ function Module() {
   );
 }
 
+const coreSkills = [
+  { name: '語言與系統', tools: ['C / C++', 'Embedded Linux', 'FreeRTOS'] },
+  { name: '通訊協定', tools: protocols },
+];
+
+function Specialization() {
+  const [tenure, setTenure] = useState(moxaPeriod);
+  useEffect(() => setTenure(moxaTenureAt(new Date())), []);
+
+  return (
+    <>
+      <p className="bio">
+        <strong>現職 Moxa</strong>
+        <span>工業通訊韌體開發</span>
+        <span title={moxaPeriod}>{tenure}</span>
+      </p>
+      <div className="core-skills" role="group" aria-label="核心技術">
+        {coreSkills.map(({ name, tools }) => (
+          <ul key={name} aria-label={name}>
+            {tools.map((tool) => (
+              <li key={tool}>{tool}</li>
+            ))}
+          </ul>
+        ))}
+      </div>
+    </>
+  );
+}
+
 export default function Hero() {
   return (
     <section className="intro" id="about" aria-label="關於我">
@@ -136,10 +165,7 @@ export default function Hero() {
         <p className="role" lang="en">
           Embedded Software Engineer
         </p>
-        <p className="bio">
-          我在 <strong>Moxa</strong>{' '}
-          開發工業通訊韌體，專注於嵌入式系統、即時作業系統與通訊協定，讓設備在有限的資源下穩定運作。
-        </p>
+        <Specialization />
         <div className="intro-actions">
           <a className="site-button primary" href="#projects">
             瀏覽專案 <ArrowDownRight />

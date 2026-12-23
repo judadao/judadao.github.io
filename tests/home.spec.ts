@@ -938,6 +938,87 @@ test('the same document title and all five entry points are available in either 
   await expect(page.locator('.veil')).toHaveCSS('backdrop-filter', /blur/);
 });
 
+test('role, employer, tenure and core skills are visible without scrolling', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-31T15:59:00Z'));
+  await page.goto('/');
+  const intro = page.locator('#about');
+  const skills = intro.getByRole('group', { name: '核心技術' });
+  await expect(intro.locator('.bio')).toContainText(/Moxa.*工業通訊韌體.*3 年 11 個月/);
+  await expect(skills.getByRole('listitem')).toHaveText([
+    'C / C++',
+    'Embedded Linux',
+    'FreeRTOS',
+    'Modbus TCP',
+    'MQTT',
+    'SNMP',
+  ]);
+  await page.evaluate(() => document.fonts.ready);
+  for (const [width, height] of [
+    [1366, 768],
+    [1200, 700],
+    [768, 1024],
+    [390, 844],
+    [320, 568],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await expect(intro.getByText('Embedded Software Engineer')).toBeInViewport({ ratio: 1 });
+    await expect(intro.locator('.bio')).toBeInViewport({ ratio: 1 });
+    await expect(skills).toBeInViewport({ ratio: 1 });
+    await expect(intro.getByRole('link', { name: '下載履歷' })).toBeInViewport({ ratio: 1 });
+    for (const group of await skills.getByRole('list').all()) {
+      const rows = await group
+        .locator('li')
+        .evaluateAll((items) => items.map((item) => item.offsetTop));
+      expect(new Set(rows).size, 'technology group at ' + width + 'px').toBe(1);
+    }
+  }
+});
+
+test('all five skills are readable at once and hovering only changes the illustration', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto('/');
+  await page.evaluate(() => document.fonts.ready);
+  const skills = page.locator('#skills');
+  await skills.evaluate((el) => el.scrollIntoView({ behavior: 'instant', block: 'start' }));
+  const visual = skills.locator('.skill-visual');
+  const rows = skills.getByRole('article');
+  await expect(visual).toHaveText('');
+  await expect(skills.locator('button, [aria-expanded]')).toHaveCount(0);
+  await expect(rows).toHaveCount(5);
+  await expect(rows.locator('.skill-copy')).toHaveText([
+    /韌體架構/,
+    /執行緒/,
+    /版本交付/,
+    /低資源語音辨識/,
+    /6 台 ESP32.*故障切換/,
+  ]);
+  for (const row of await rows.all()) {
+    await expect(row.locator('.skill-stack')).toBeVisible();
+    await expect(row.locator('.skill-copy')).toBeVisible();
+    await expect(row).toBeInViewport({ ratio: 1 });
+  }
+  const layout = () =>
+    rows.evaluateAll((items) => items.map((el) => [el.offsetTop, el.offsetHeight]));
+  const initial = await layout();
+  await skills.getByRole('heading', { name: '工業通訊協定' }).hover();
+  await expect(visual.locator('.lucide-network')).toBeVisible();
+  await skills.getByText('PyTorch', { exact: true }).hover();
+  await expect(visual.locator('.lucide-audio-lines')).toBeVisible();
+  await skills.getByText(/故障切換/).hover();
+  await expect(visual.locator('.lucide-circuit-board')).toBeVisible();
+  expect(await layout()).toEqual(initial);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await skills.evaluate((el) => el.scrollIntoView({ behavior: 'instant', block: 'start' }));
+  await expect(visual).toBeHidden();
+  for (const row of await rows.all()) {
+    await expect(row).toBeInViewport({ ratio: 1 });
+    await expect(row.locator('.skill-copy')).toBeVisible();
+  }
+});
+
 test('portfolio scroll, skills and contact work with reduced motion', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -949,7 +1030,7 @@ test('portfolio scroll, skills and contact work with reduced motion', async ({ p
     const bad = await page.evaluate(() =>
       [
         ...document.querySelectorAll(
-          '.site-header a,.site-header button, .site .location, .intro h1, .case, .discipline button, .timeline article, .site .latest-tools, .project-tabs, #contact',
+          '.site-header a,.site-header button, .site .location, .intro h1, .core-skills, .case, .discipline h3, .skill-stack, .skill-copy, .timeline article, .site .latest-tools, .project-tabs, #contact',
         ),
       ]
         .filter((node) => {
@@ -964,13 +1045,14 @@ test('portfolio scroll, skills and contact work with reduced motion', async ({ p
         .map((el) => el.className),
     );
     expect(bad, 'text and controls at ' + width + 'px').toEqual([]);
+    await expect(page.locator('.discipline .skill-copy:visible')).toHaveCount(5);
   }
   await page.getByRole('link', { name: '技術專長' }).click();
-  const skill = page.getByRole('button', { name: '工業通訊協定', exact: true });
-  await skill.click();
-  await expect(skill).toHaveAttribute('aria-expanded', 'true');
-  await expect(page.locator('.skill-visual')).toContainText('SNMP');
-  await expect(page.locator('.discipline[data-selected=true]')).toContainText('執行緒');
+  const skill = page.locator('.discipline').filter({ hasText: '工業通訊協定' });
+  await expect(skill.getByRole('heading')).toBeVisible();
+  await expect(skill.locator('.skill-stack')).toContainText('SNMP');
+  await expect(skill.locator('.skill-copy')).toContainText('執行緒');
+  await expect(page.locator('.skill-visual .lucide')).toHaveCSS('animation-name', 'none');
   await page.getByRole('link', { name: '聯絡我' }).click();
   await page.getByRole('button', { name: '複製電子郵件' }).click();
   await expect(page.locator('#contact [role=status]')).toHaveText('已複製');

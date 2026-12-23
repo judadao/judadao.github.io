@@ -18,6 +18,22 @@ export const protocols = ['Modbus TCP', 'MQTT', 'SNMP'];
 export const moxaStart = { year: 2023, month: 1 };
 export const moxaPeriod = `${moxaStart.year}.${String(moxaStart.month).padStart(2, '0')} – 至今`;
 
+export function moxaTenureAt(date: Date) {
+  const parts = new Intl.DateTimeFormat('zh-TW', {
+    timeZone: 'Asia/Taipei',
+    year: 'numeric',
+    month: 'numeric',
+  }).formatToParts(date);
+  const year = Number(parts.find((part) => part.type === 'year')?.value);
+  const month = Number(parts.find((part) => part.type === 'month')?.value);
+  const total = (year - moxaStart.year) * 12 + month - moxaStart.month;
+  const years = Math.floor(total / 12);
+  const months = total % 12;
+  return (
+    [years && `${years} 年`, months && `${months} 個月`].filter(Boolean).join(' ') || '未滿 1 個月'
+  );
+}
+
 export const skillGroups = [
   {
     name: 'Moxa',
@@ -25,12 +41,14 @@ export const skillGroups = [
     items: [
       {
         title: '嵌入式韌體',
+        summary: '依 CPU 與記憶體限制調整韌體架構，驗證設備長時間運作的穩定性。',
         icon: Cpu,
         tools: ['C', 'C++', 'Embedded Linux', 'FreeRTOS'],
         detail: '以 C 和 C++ 開發工業設備韌體，針對硬體資源限制調整系統架構，提升設備運作穩定性。',
       },
       {
         title: '工業通訊協定',
+        summary: '設計封包解析流程，調整執行緒分工，縮短高速傳輸時的等待時間。',
         icon: NetworkIcon,
         tools: protocols,
         detail:
@@ -38,6 +56,7 @@ export const skillGroups = [
       },
       {
         title: '建置與部署',
+        summary: '維護產品的持續整合與部署流程，支援韌體建置與版本交付。',
         icon: CloudUpload,
         tools: ['CI/CD', 'Docker'],
         detail: '維護既有產品的持續整合與部署流程，支援韌體版本的建置與交付。',
@@ -49,6 +68,7 @@ export const skillGroups = [
     items: [
       {
         title: '語音辨識與深度學習',
+        summary: '在中正大學研究低資源語音辨識，也曾開發語音辨識網頁。',
         icon: AudioLines,
         tools: ['Python', 'PyTorch', 'TensorFlow', 'Django'],
         detail:
@@ -56,6 +76,7 @@ export const skillGroups = [
       },
       {
         title: 'ESP32 韌體開發',
+        summary: '開發輕量化 MQTT Broker，用 6 台 ESP32 實測節點故障切換。',
         icon: CircuitBoard,
         tools: ['ESP32', 'Zephyr', 'MQTT', 'W5500'],
         detail:

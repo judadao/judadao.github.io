@@ -30,7 +30,7 @@ import {
 import Town from './Town';
 import { useBuilding } from './Profile';
 import { ExitVillage } from './Adventure';
-import { history, moxaPeriod, moxaStart, protocols } from '../profile';
+import { history, moxaPeriod, moxaTenureAt, protocols } from '../profile';
 
 const abilities = [
   { title: '程式語言', icon: Code, tools: ['C', 'C++', 'Python'] },
@@ -38,22 +38,6 @@ const abilities = [
   { title: '嵌入式', icon: Memory, tools: ['Linux', 'Zephyr', 'FreeRTOS', 'ARM'] },
   { title: '開發工具', icon: Tools, tools: ['Docker', 'CI/CD', 'PyTorch'] },
 ];
-
-function moxaTenureAt(date: Date) {
-  const parts = new Intl.DateTimeFormat('zh-TW', {
-    timeZone: 'Asia/Taipei',
-    year: 'numeric',
-    month: 'numeric',
-  }).formatToParts(date);
-  const year = Number(parts.find((part) => part.type === 'year')?.value);
-  const month = Number(parts.find((part) => part.type === 'month')?.value);
-  const total = (year - moxaStart.year) * 12 + month - moxaStart.month;
-  const years = Math.floor(total / 12);
-  const months = total % 12;
-  return (
-    [years && `${years} 年`, months && `${months} 個月`].filter(Boolean).join(' ') || '未滿 1 個月'
-  );
-}
 
 function MoxaTenure({ open }: { open: boolean }) {
   const [tenure, setTenure] = useState(moxaPeriod);
