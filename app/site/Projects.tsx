@@ -4,7 +4,9 @@ import { company, game, mqtt, mqttLinks, rostarly, type Project } from '../profi
 import GameShowcase from '../GameShowcase';
 import SchedulingDemo from '../village/SchedulingDemo';
 import { articles } from '../village/articles';
+import ProjectSignal from './ProjectSignal';
 import { CardSpotlight, DirectionAwareTabs, Chapter } from './interactions';
+import './project-motion.css';
 
 type Case = {
   project: Project;
@@ -148,26 +150,31 @@ export default function Projects({
         selected={selected}
         onSelect={(index) => onSelect(categories[index].hash)}
       >
-        {categories[selected].cases.map((entry) => (
+        {/* Keep each button mounted while its cover and text transition independently. */}
+        {categories[selected].cases.map((entry, index) => (
           <button
-            key={entry.name}
+            key={index}
             className="case"
             onClick={() => setItem(entry)}
             aria-haspopup="dialog"
           >
-            <CardSpotlight>
+            <CardSpotlight cover={entry.cover} fromRight={selected === 1} order={index}>
               <img
                 width="640"
                 height="400"
                 alt=""
                 src={'/assets/' + entry.cover + (entry.project === company[2] ? '.jpg' : '.webp')}
               />
+              {entry.project === company[0] && <ProjectSignal type="chip" />}
+              {entry.project === mqtt && <ProjectSignal type="network" />}
             </CardSpotlight>
-            <span className="case-meta">
+            <span className="case-meta" key={entry.name}>
               <small>{entry.tags}</small>
               <span className="case-title">
                 {entry.name}
-                <ArrowUpRight />
+                <span className="case-arrow" aria-hidden="true">
+                  <ArrowUpRight />
+                </span>
               </span>
               <span className="case-overview">{entry.project.overview}</span>
             </span>

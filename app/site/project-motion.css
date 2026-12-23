@@ -1,0 +1,72 @@
+@media (prefers-reduced-motion: no-preference) {
+  /* Move artwork and captions independently so the click targets stay still. */
+  .case[data-entered] .card-spotlight {
+    animation: cover-reveal .72s var(--enter) var(--stagger, 0s) backwards;
+  }
+  .case[data-entered] .case-art {
+    animation: settle-cover .95s var(--enter) var(--stagger, 0s) backwards;
+  }
+  .case[data-entered] .case-meta > * {
+    animation: caption-in .48s var(--enter) calc(var(--stagger, 0s) + var(--delay, 0s)) backwards;
+  }
+  .case-title { --delay: .045s; }
+  .case-overview { --delay: .09s; }
+  @media (min-width: 721px) {
+    .case:nth-child(2) { --stagger: .065s; }
+    .case:nth-child(3) { --stagger: .13s; }
+  }
+  .case-art::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(112deg, transparent 30%, #fff3 47%, #fff1 52%, transparent 65%);
+    translate: -100% 0;
+  }
+  @media (hover: hover) {
+    .case:hover .case-art { transform: scale(1.065); }
+    .case:hover .case-art::after { animation: project-glint .85s ease-out; }
+    .case:hover .case-arrow svg { animation: launch-arrow .42s ease-in-out; }
+  }
+  .case:focus-visible .case-arrow svg { animation: launch-arrow .42s ease-in-out; }
+  .case-dialog[open] { animation: open-case .36s var(--enter); }
+  .case-dialog[open]::backdrop { animation: case-shade .25s ease-out; }
+  @keyframes cover-reveal {
+    from { clip-path: inset(10% 4% 50% round 20px); opacity: .25; }
+    to { clip-path: inset(0 round 14px); opacity: 1; }
+  }
+  @keyframes settle-cover { from { scale: 1.16; } }
+  @keyframes caption-in { from { opacity: .25; translate: 0 13px; } }
+  @keyframes project-glint { to { translate: 100% 0; } }
+  @keyframes launch-arrow {
+    45% { transform: translate(115%,-115%); opacity: 0; }
+    46% { transform: translate(-115%,115%); opacity: 0; }
+    100% { transform: none; opacity: 1; }
+  }
+  @keyframes open-case { from { opacity: .3; translate: 0 24px; scale: .97; } }
+  @keyframes case-shade { from { opacity: 0; } }
+
+  /* Each path has length 100. Send one pulse along it, then leave the cover quiet. */
+  .project-signal { --duration: 6.5s; --pulse-width: 9; }
+  .project-signal[data-type="chip"] { --duration: 5.2s; --pulse-width: 5; }
+  .project-signal path {
+    stroke-width: var(--pulse-width);
+    animation: project-pulse var(--duration) linear infinite;
+    animation-delay: inherit;
+  }
+  .pulse-trail {
+    stroke: #23ecff;
+    stroke-dasharray: 25 130;
+    filter: drop-shadow(0 0 7px #00ceff);
+  }
+  .pulse-tip {
+    stroke: white;
+    stroke-dasharray: 2 130;
+    --pulse-start: 3px;
+    --pulse-end: -124px;
+  }
+  @keyframes project-pulse {
+    0% { stroke-dashoffset: var(--pulse-start, 26px); opacity: 0; }
+    4%, 20% { opacity: 1; }
+    25%, 100% { stroke-dashoffset: var(--pulse-end, -101px); opacity: 0; }
+  }
+}

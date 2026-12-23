@@ -157,7 +157,7 @@ export default function Portfolio() {
   useEffect(() => {
     if (reading || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     return inView(
-      '.site-section :is(.chapter, .portrait, .timeline article, .skill-visual, .discipline, .project-tabs, .latest-tools, .latest li), .site .get-in-touch',
+      '.site-section :is(.chapter, .portrait, .timeline article, .skill-visual, .discipline, .project-tabs, .case, .latest-tools, .latest li), .site .get-in-touch',
       (element) => {
         element.setAttribute('data-entered', '');
         return ({ boundingClientRect }) => {

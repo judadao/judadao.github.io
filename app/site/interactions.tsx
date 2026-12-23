@@ -77,22 +77,51 @@ export function AnimatedNav({
 }
 
 // Aceternity Card Spotlight. The mask follows the pointer without a WebGL canvas.
-export function CardSpotlight({ children }: { children: ReactNode }) {
+export function CardSpotlight({
+  children,
+  cover,
+  fromRight,
+  order,
+}: {
+  children: ReactNode;
+  cover: string;
+  fromRight: boolean;
+  order: number;
+}) {
+  const reduced = useReducedMotion();
+  const transition = {
+    duration: reduced ? 0 : 0.56,
+    delay: reduced ? 0 : order * 0.065,
+    ease: [0.22, 0.78, 0.18, 1] as const,
+  };
   const x = useMotionValue(0);
   const y = useMotionValue(0);
   const maskImage = useMotionTemplate`radial-gradient(220px circle at ${x}px ${y}px, white, transparent 85%)`;
   return (
-    <div
+    <span
       className="card-spotlight"
+      aria-hidden="true"
       onPointerMove={(e) => {
+        if (reduced || e.pointerType === 'touch') return;
         const bounds = e.currentTarget.getBoundingClientRect();
         x.set(e.clientX - bounds.left);
         y.set(e.clientY - bounds.top);
       }}
     >
-      {children}
+      <AnimatePresence initial={false}>
+        <motion.span
+          key={cover}
+          className="case-media"
+          initial={{ clipPath: fromRight ? 'inset(0% 0% 0% 100%)' : 'inset(0% 100% 0% 0%)' }}
+          animate={{ clipPath: 'inset(0% 0% 0% 0%)', opacity: 1 }}
+          exit={{ opacity: 0.45 }}
+          transition={transition}
+        >
+          <span className="case-art">{children}</span>
+        </motion.span>
+      </AnimatePresence>
       <motion.span className="shine" style={{ maskImage }} />
-    </div>
+    </span>
   );
 }
 
@@ -109,13 +138,6 @@ export function DirectionAwareTabs({
   children: ReactNode;
 }) {
   const id = useId();
-  const [direction, setDirection] = useState(1);
-  const reduced = useReducedMotion();
-  const variants = {
-    initial: (dir: number) => ({ x: dir * 22, opacity: 0, filter: 'blur(3px)' }),
-    active: { x: 0, opacity: 1, filter: 'blur(0px)' },
-    exit: (dir: number) => ({ x: dir * -22, opacity: 0, filter: 'blur(3px)' }),
-  };
   return (
     <>
       <div role="group" className="project-tabs" aria-label="專案分類">
@@ -125,7 +147,6 @@ export function DirectionAwareTabs({
             aria-pressed={index === selected}
             onClick={() => {
               if (index === selected) return;
-              setDirection(index > selected ? 1 : -1);
               onSelect(index);
             }}
           >
@@ -140,20 +161,7 @@ export function DirectionAwareTabs({
         ))}
       </div>
       <div className="project-deck">
-        <AnimatePresence initial={false} custom={direction} mode="wait">
-          <motion.div
-            key={selected}
-            className="project-grid"
-            custom={direction}
-            variants={variants}
-            initial="initial"
-            animate="active"
-            exit="exit"
-            transition={{ duration: reduced ? 0 : 0.15 }}
-          >
-            {children}
-          </motion.div>
-        </AnimatePresence>
+        <div className="project-grid">{children}</div>
       </div>
     </>
   );
