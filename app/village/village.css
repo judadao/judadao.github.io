@@ -11,11 +11,11 @@
   --edge: #492518;
   position: relative;
   isolation: isolate;
-  min-height: 100svh;
+  min-height: 100dvh;
   background: #667d79;
   display: flex;
   align-items: center;
-  padding: 8vh 4%;
+  overflow: hidden;
   font:
     16px/1.6 'Microsoft JhengHei',
     system-ui,
@@ -64,7 +64,7 @@
   padding: 0;
 }
 @media (prefers-reduced-motion: no-preference) {
-  #village :is(button, .sign, .preview, .profile-actions a, .room-link, .sources a, .editor-link) {
+  #village :is(button, .profile-actions a, .room-link, .sources a, .editor-link) {
     transition: box-shadow 140ms ease-out, background-color 140ms ease-out, border-color 140ms ease-out, color 140ms ease-out;
   }
 }
@@ -80,17 +80,6 @@
   pointer-events: none;
   z-index: -2;
 }
-#village:before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background: linear-gradient(0deg, #42272159, transparent 24%);
-  backdrop-filter: blur(3px);
-  mask-image: linear-gradient(black, transparent 21%, transparent 80%, black);
-}
-
 .paper header {
   display: flex;
   align-items: center;
@@ -136,9 +125,8 @@
   display: block;
   width: 100%;
   height: auto;
-  aspect-ratio: 42/49;
+  aspect-ratio: 1;
   object-fit: cover;
-  mix-blend-mode: multiply;
 }
 #village .paper p {
   margin: 0.65em 0;
@@ -227,105 +215,12 @@
   font-weight: 600;
   color: var(--ink);
 }
-.street[aria-hidden='true'] {
-  visibility: hidden;
-}
-.street {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-.shop {
-  position: absolute;
-  top: 80%;
-  transform: translate(-50%, -50%);
-  pointer-events: auto;
-}
-.school {
-  left: 31.6%;
-}
-.weapons {
-  left: 53%;
-}
-.hall {
-  left: 72.2%;
-}
-.gate {
-  left: 90%;
-}
-.sign,
-#village .preview {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.55em;
-  white-space: nowrap;
-  font-size: clamp(15px, 1.18vw, 21px);
-  font-weight: 700;
-  color: var(--ink);
-  background: var(--paper);
-  border-radius: 8px;
-  border: 2px solid var(--edge);
-  box-shadow: var(--plank);
-  padding: 0.73em 1.19em;
-}
-.sign svg {
-  font-size: inherit;
-  width: 1.55em;
-  height: 1.55em;
-  color: var(--muted);
-}
-.sign small {
-  display: block;
-  font: 800 10px/1.6 var(--sans);
-  color: var(--muted);
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  text-align: center;
-}
-.school small {
-  font-size: 11px;
-}
-.gate .sign {
-  color: #fff5d7;
-  background: var(--primary);
-}
-.gate .sign :is(svg, small) {
-  color: inherit;
-}
-#village .preview {
-  position: absolute;
-  top: calc(100% + 12px);
-  left: 50%;
-  translate: -50% 0;
-  font-size: 14px;
-  border: none;
-  padding: 6px 15px;
-  color: var(--primary-dark);
-  background: var(--primary-light);
-}
-.preview svg {
-  width: 1.35em;
-  height: 1.35em;
-}
-/* Keep the texture and hit area fixed, including at the button edges. */
-.sign:hover,
-#village .preview:hover,
-.profile-actions a:is(:hover, :focus-visible) {
+
+#village .profile-actions :is(a,button):is(:hover, :focus-visible) {
   box-shadow: var(--plank-hover);
 }
-.sign:active,
-#village .preview:active,
-.profile-actions a:active {
+#village .profile-actions :is(a,button):active {
   box-shadow: var(--plank), inset 0 0 0 3em #51260626;
-}
-/* Keep keyboard focus inside the wooden frame when returning to the street. */
-#village :is(.shop, .sign, .preview):focus-visible {
-  outline: none;
-}
-#village .shop:focus-visible .sign,
-#village :is(.sign, .preview):focus-visible {
-  box-shadow: var(--plank), inset 0 0 0 5px #ffcd74, inset 0 0 0 6px #995632;
 }
 @media (max-width: 1100px) {
   .paper {
@@ -334,9 +229,6 @@
   }
   .skills dl > div {
     gap: 0.55em;
-  }
-  .sign {
-    padding: 10px 13px;
   }
   .paper h1 {
     font-size: 26px;
@@ -357,17 +249,8 @@
   #village {
     padding: 0;
   }
-  .school {
-    left: 12.5%;
-  }
-  .weapons {
-    left: 37.5%;
-  }
-  .hall {
-    left: 62.5%;
-  }
-  .gate {
-    left: 87.5%;
+  .veil {
+    padding: 11px;
   }
   .paper h1 {
     font-size: clamp(26px, 5vw, 42px);
@@ -379,29 +262,8 @@
   .paper header {
     gap: 5%;
   }
-  #village .preview {
-    font-size: 13px;
-    padding: 5px 10px;
-    top: calc(100% + 7px);
-  }
-}
+ }
 @media (max-width: 580px) {
-  .shop .sign {
-    width: min(25vw - 7px, 118px);
-    padding: 8px 0;
-    font-size: clamp(12px, 3.65vw, 15px);
-  }
-  .sign svg,
-  .preview svg {
-    display: none;
-  }
-  .sign small {
-    font-size: 9px;
-  }
-  #village .preview {
-    font-size: 12px;
-    padding: 7px 8px;
-  }
   .skills dl > div {
     font-size: 0.9em;
   }
@@ -421,8 +283,7 @@
     font-size: 11px;
   }
 }
-/* The status window is the default entry point. Keep PDF shortcuts visible
-   even when WebGL isn't available. */
+
 #village [hidden] {
   display: none !important;
 }
@@ -434,7 +295,7 @@
   overscroll-behavior: contain;
   align-items: safe center;
   justify-content: center;
-  background: radial-gradient(ellipse at 50% 45%, #3719301c, #3219265c);
+  background: radial-gradient(ellipse at 50% 45%, #140d24a3, #08091ac9);
   backdrop-filter: blur(4px);
   padding: 20px;
 }
@@ -664,85 +525,6 @@
     text-wrap: balance;
   }
 }
-.bag-area {
-  position: absolute;
-  left: 11.4%;
-  top: 80%;
-  transform: translate(-50%, -50%);
-}
-#village .pack {
-  background: var(--paper);
-  border: 2px solid var(--edge);
-  padding: 0.73em 1.2em;
-  color: var(--ink);
-  font-size: clamp(15px, 1.18vw, 21px);
-  font-weight: bold;
-}
-.hint {
-  position: absolute;
-  top: calc(100% + 12px);
-  left: max(50%, 125px - 11.4vw + 50%);
-  transform: translateX(-50%);
-  white-space: nowrap;
-  background: var(--surface);
-  box-shadow: var(--shadow);
-  padding: 6px 13px;
-  border-radius: 18px;
-  color: var(--copy);
-  font-size: 13px;
-}
-.hint kbd {
-  font-weight: bold;
-  color: var(--primary);
-}
-@media (max-width: 850px), (max-aspect-ratio: 6/5) {
-  .street {
-    height: 100%;
-  }
-  .bag-area {
-    left: 50%;
-    top: 16%;
-  }
-  .hint {
-    left: 50%;
-  }
-  .shop {
-    top: 74%;
-  }
-  .veil {
-    padding: 11px;
-  }
-  #village .pack svg {
-    display: block;
-  }
-}
-@media (max-aspect-ratio: 1/2) {
-  .shop {
-    top: 70%;
-  }
-}
-@media (max-height: 475px) {
-  .bag-area {
-    top: max(36px, 11%);
-    left: max(90px, 13%);
-  }
-  .hint {
-    left: 0;
-    transform: none;
-    top: calc(100% + 6px);
-    font-size: 12px;
-  }
-  .shop {
-    top: min(76%, 100% - 82px);
-  }
-  .shop .sign,
-  #village .pack {
-    padding-block: 6px;
-  }
-  #village .preview {
-    top: calc(100% + 7px);
-  }
-}
 @media (max-width: 510px) {
   .paper {
     font-size: 14px;
@@ -864,7 +646,7 @@
   display: grid;
   gap: clamp(10px, 1.7vh, 20px);
 }
-.profile-actions a {
+#village .profile-actions :is(a,button) {
   display: flex;
   align-items: center;
   gap: 0.75em;
@@ -880,7 +662,7 @@
   font-weight: 700;
   white-space: nowrap;
 }
-.profile-actions a > svg:first-child {
+#village .profile-actions :is(a,button) > svg:first-child {
   width: 2.35em;
   height: 2.35em;
   padding: 0.24em;
@@ -888,16 +670,13 @@
   color: var(--muted);
   flex-shrink: 0;
 }
-.weapons .sign svg,
-.profile-actions a[href='#skills'] > svg:first-child {
+#village .profile-actions a[href='#skills'] > svg:first-child {
   color: #374e68;
 }
-.hall .sign svg,
-.profile-actions a[href='#projects'] > svg:first-child {
+#village .profile-actions a[href='#projects'] > svg:first-child {
   color: #1c605d;
 }
-.preview svg,
-.profile-actions a[target='_blank'] > svg:first-child {
+#village .profile-actions a[target='_blank'] > svg:first-child {
   color: #933f30;
 }
 .profile-actions .chevron,
@@ -910,12 +689,12 @@
   width: 1.25em;
   height: 1.25em;
 }
-.profile-actions a[download] {
+#village .profile-actions button {
   background: url('/assets/wood-grain.svg'), linear-gradient(#347967, #19564a);
   color: #fff4d6;
   text-shadow: 0 1px #16392e;
 }
-.profile-actions a[download] > svg:first-child {
+#village .profile-actions button > svg:first-child {
   color: inherit;
 }
 .profile-actions small {
@@ -923,7 +702,7 @@
   letter-spacing: 0.06em;
   color: var(--muted);
 }
-.profile-actions a[download] small {
+#village .profile-actions button small {
   color: inherit;
 }
 @media (max-width: 549px), (max-width: 619px) and (min-height: 451px),
@@ -943,7 +722,7 @@
     grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: 10px;
   }
-  .profile-actions a {
+  #village .profile-actions :is(a,button) {
     grid-column: span 3;
     justify-content: center;
     min-height: 46px;
@@ -951,12 +730,12 @@
     font-size: clamp(13px, 3.6vw, 16px);
     gap: 0.5em;
   }
-  .profile-actions a > svg:first-child {
+  #village .profile-actions :is(a,button) > svg:first-child {
     width: 1.55em;
     height: 1.55em;
     padding: 0;
   }
-  .profile-actions a:nth-child(-n+3) {
+  #village .profile-actions :is(a,button):nth-child(-n+3) {
     grid-column: span 2;
     flex-direction: column;
     gap: 3px;
@@ -977,7 +756,7 @@
   }
 }
 @media (max-width: 365px) {
-  .profile-actions a {
+  #village .profile-actions :is(a,button) {
     padding-inline: 6px;
     gap: 4px;
     font-size: 12px;
@@ -989,7 +768,7 @@
   }
 }
 @media (min-width: 620px) and (max-height: 720px) {
-  .profile-actions a {
+  #village .profile-actions :is(a,button) {
     font-size: clamp(13px, 1.8vw, 15px);
     gap: 0.5em;
     padding: 6px 0.85em;
@@ -1041,6 +820,7 @@
 }
 /* A landscape phone has space for the actions beside the profile. */
 @media (min-width: 550px) and (max-height: 450px) {
+  .veil { padding-block: 14px; }
   .status-layout {
     width: min(100%, 712px);
     grid-template-columns: minmax(0, 1fr) clamp(155px, 28vw, 210px);
@@ -1051,13 +831,13 @@
   .profile-actions {
     gap: 8px;
   }
-  .profile-actions a {
+  #village .profile-actions :is(a,button) {
     min-height: clamp(44px, 12svh, 56px);
     padding: 5px 10px;
     gap: 0.46em;
     font-size: clamp(12px, 2.1vw, 14px);
   }
-  .profile-actions a > svg:first-child {
+  #village .profile-actions :is(a,button) > svg:first-child {
     width: 1.55em;
     height: 1.55em;
     padding: 0;
@@ -1095,7 +875,7 @@
     max-width: 70px;
   }
   #village .notice .paper {
-    padding-block: 7px;
+    padding-block: 3px;
   }
 }
 /* In short viewports the disclosure also reveals the lower part of the profile. */

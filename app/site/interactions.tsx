@@ -1,0 +1,179 @@
+'use client';
+
+import { useId, useState, type ReactNode } from 'react';
+import {
+  AnimatePresence,
+  motion,
+  useMotionTemplate,
+  useMotionValue,
+  useReducedMotion,
+} from 'motion/react';
+
+// Local, CSS-based adaptations of the four registry components listed in THIRD_PARTY.md.
+export function BlurText({ text }: { text: string }) {
+  const reduced = useReducedMotion();
+  return (
+    <span aria-label={text}>
+      {text.split(' ').map((word, i) => (
+        <motion.span
+          key={word}
+          aria-hidden="true"
+          className="word"
+          initial={false}
+          animate={
+            reduced
+              ? {}
+              : {
+                  filter: ['blur(5px)', 'blur(1px)', 'blur(0px)'],
+                  opacity: [0.45, 0.9, 1],
+                  y: [10, -1, 0],
+                }
+          }
+          transition={{ duration: 0.42, delay: i * 0.07, ease: [0.33, 1, 0.68, 1] }}
+        >
+          {i > 0 && ' '}
+          {word}
+        </motion.span>
+      ))}
+    </span>
+  );
+}
+
+// Motion Primitives' Animated Background, with keyboard and scroll tracking.
+export function AnimatedNav({
+  links,
+  current,
+  onSelect,
+}: {
+  links: string[][];
+  current: string;
+  onSelect: () => void;
+}) {
+  const id = useId();
+  const [hover, setHover] = useState('');
+  return (
+    <nav aria-label="主要導覽" onMouseLeave={() => setHover('')} onBlur={() => setHover('')}>
+      {links.map(([section, name]) => (
+        <a
+          key={section}
+          href={'#' + section}
+          aria-current={section === current ? 'location' : undefined}
+          onClick={onSelect}
+          onMouseEnter={() => setHover(section)}
+          onFocus={() => setHover(section)}
+        >
+          {name}
+          {(hover || current) === section && (
+            <motion.span
+              className="nav-indicator"
+              layoutId={id}
+              transition={{ type: 'spring', bounce: 0.15, duration: 0.35 }}
+            />
+          )}
+        </a>
+      ))}
+    </nav>
+  );
+}
+
+// Aceternity Card Spotlight. The mask follows the pointer without a WebGL canvas.
+export function CardSpotlight({ children }: { children: ReactNode }) {
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+  const maskImage = useMotionTemplate`radial-gradient(220px circle at ${x}px ${y}px, white, transparent 85%)`;
+  return (
+    <div
+      className="card-spotlight"
+      onPointerMove={(e) => {
+        const bounds = e.currentTarget.getBoundingClientRect();
+        x.set(e.clientX - bounds.left);
+        y.set(e.clientY - bounds.top);
+      }}
+    >
+      {children}
+      <motion.span className="shine" style={{ maskImage }} />
+    </div>
+  );
+}
+
+// Cult UI Direction Aware Tabs. Keep the category and content in the same history entry.
+export function DirectionAwareTabs({
+  labels,
+  selected,
+  onSelect,
+  children,
+}: {
+  labels: string[];
+  selected: number;
+  onSelect: (index: number) => void;
+  children: ReactNode;
+}) {
+  const id = useId();
+  const [direction, setDirection] = useState(1);
+  const reduced = useReducedMotion();
+  const variants = {
+    initial: (dir: number) => ({ x: dir * 22, opacity: 0, filter: 'blur(3px)' }),
+    active: { x: 0, opacity: 1, filter: 'blur(0px)' },
+    exit: (dir: number) => ({ x: dir * -22, opacity: 0, filter: 'blur(3px)' }),
+  };
+  return (
+    <>
+      <div role="group" className="project-tabs" aria-label="專案分類">
+        {labels.map((label, index) => (
+          <button
+            key={label}
+            aria-pressed={index === selected}
+            onClick={() => {
+              if (index === selected) return;
+              setDirection(index > selected ? 1 : -1);
+              onSelect(index);
+            }}
+          >
+            {index === selected && (
+              <motion.span
+                layoutId={id}
+                transition={{ type: 'spring', bounce: 0.19, duration: 0.4 }}
+              />
+            )}
+            {label}
+          </button>
+        ))}
+      </div>
+      <div className="project-deck">
+        <AnimatePresence initial={false} custom={direction} mode="wait">
+          <motion.div
+            key={selected}
+            className="project-grid"
+            custom={direction}
+            variants={variants}
+            initial="initial"
+            animate="active"
+            exit="exit"
+            transition={{ duration: reduced ? 0 : 0.15 }}
+          >
+            {children}
+          </motion.div>
+        </AnimatePresence>
+      </div>
+    </>
+  );
+}
+
+export function Chapter({
+  number,
+  en,
+  children,
+}: {
+  number: string;
+  en: string;
+  children: ReactNode;
+}) {
+  return (
+    <h2 className="chapter">
+      <small lang="en">
+        <span aria-hidden="true">{number}</span> {en}
+      </small>
+      {children}
+    </h2>
+  );
+}

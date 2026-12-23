@@ -23,6 +23,14 @@ Regenerate the resume PDF from the Material-styled resume page.
 npm run pdf:resume
 ```
 
+## Portfolio and town
+
+The [home page](http://127.0.0.1:3000/) opens the professional portfolio. Its sections and project categories use fragment URLs. The hardware illustration uses three transparent renders from a single orthographic camera and a 4.8-second assembly loop. The pause control also stops the circuit traces and dial. The reduced-motion layout keeps the illustration still.
+
+The [RPG page](http://127.0.0.1:3000/rpg) is a separate static route. Choose a building or its envelope to open the article library, skills, personal work, company projects or résumé prompt. B opens the character sheet. Escape closes the active window. Only the confirm action downloads the PDF from the town.
+
+The town uses layers exported from the author's Ember Souls Godot project. The sky, trees, windmill and street are composed in CSS. All runtime files are local and the website does not require Godot. The indoor scenes load Three.js on demand. See [interface credits](public/THIRD_PARTY.md) for component references.
+
 ## Academy articles
 
 The [latest articles](http://127.0.0.1:3000/#articles) view shows up to three dated summaries from each collection, with [updates](http://127.0.0.1:3000/#life) first and [technical posts](http://127.0.0.1:3000/#articles/tech) second. A collection's optional `pinnedSlug` in `app/village/articles.json` reserves the first spot in its homepage preview. The remaining spots and the full catalogs follow publication date, newest first. Entries from the same day keep their file order. Each searchable catalog lists six posts at a time.
@@ -35,7 +43,11 @@ Run `npm run editor` only if the Next.js dev server was started separately. Run 
 
 ## Structure
 
-- `app/village/Village.tsx` - street navigation and profile
+- `app/site/` - professional portfolio, reading view and interaction components
+- `app/profile.tsx` - shared education, work history, skills and project descriptions
+- `app/rpg/page.tsx` - town entry point
+- `app/village/Town.tsx` and `app/village/Village.tsx` - town, character sheet and résumé dialog
+- `public/assets/site/` and `public/assets/ember/` - portfolio and town assets
 - `app/village/Profile.tsx` - skills, projects and room navigation
 - `app/village/Academy.tsx` - article catalog and reader
 - `app/village/models.ts` and `app/village/renderer.ts` - Three.js scenes

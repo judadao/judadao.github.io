@@ -8,13 +8,36 @@ import {
   ChevronRight,
   Download,
   FileText,
-  FolderOpen,
-  SquareTerminal,
+  ScrollText,
+  Castle,
+  Swords,
   X,
 } from 'lucide-react';
-import { Armor, Coding, Heart, Learning, Mail, Mana, Movie, School } from './PixelIcons';
-import Scene from './Scene';
-import { abilities, moxaPeriod, moxaStart, useBuilding } from './Profile';
+import {
+  Armor,
+  Coding,
+  Heart,
+  Learning,
+  Mail,
+  Mana,
+  Movie,
+  School,
+  Code,
+  Memory,
+  Network,
+  Tools,
+} from './PixelIcons';
+import Town from './Town';
+import { useBuilding } from './Profile';
+import { ExitVillage } from './Adventure';
+import { history, moxaPeriod, moxaStart, protocols } from '../profile';
+
+const abilities = [
+  { title: '程式語言', icon: Code, tools: ['C', 'C++', 'Python'] },
+  { title: '通訊協定', icon: Network, tools: protocols },
+  { title: '嵌入式', icon: Memory, tools: ['Linux', 'Zephyr', 'FreeRTOS', 'ARM'] },
+  { title: '開發工具', icon: Tools, tools: ['Docker', 'CI/CD', 'PyTorch'] },
+];
 
 function moxaTenureAt(date: Date) {
   const parts = new Intl.DateTimeFormat('zh-TW', {
@@ -40,15 +63,13 @@ function MoxaTenure({ open }: { open: boolean }) {
   return <span className="tenure">{tenure}</span>;
 }
 
-function confirmResume(event: React.MouseEvent<HTMLAnchorElement>) {
-  if (!window.confirm('是否下載履歷 PDF？')) event.preventDefault();
-}
-
 export default function Village() {
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
   const { enter, dialog, building } = useBuilding(() => setOpen(true));
-  const bag = useRef<HTMLButtonElement>(null);
+  const resume = useRef<HTMLDialogElement>(null);
+  const wasOpen = useRef(false);
+  const showResume = () => resume.current?.showModal();
   const status = useRef<HTMLElement>(null);
   const paper = useRef<HTMLDivElement>(null);
   const historyHeading = useRef<HTMLDivElement>(null);
@@ -77,78 +98,22 @@ export default function Village() {
         setOpen((v) => !v);
     };
     window.addEventListener('keydown', key);
-    if (!building) (open ? status : bag).current?.focus({ preventScroll: true });
     return () => window.removeEventListener('keydown', key);
+  }, []);
+  useEffect(() => {
+    if (open) status.current?.focus({ preventScroll: true });
+    else if (wasOpen.current && !building)
+      document.querySelector<HTMLButtonElement>('.pack')?.focus({ preventScroll: true });
+    wasOpen.current = open;
   }, [open, building]);
   return (
     <main id="village" lang="zh-Hant" className={open ? 'expanded' : 'collapsed'}>
-      <Scene room="village" />
-      <nav className="street" aria-label="履歷導覽" aria-hidden={open} inert={open}>
-        <button
-          className="shop school"
-          onClick={() => enter('academy')}
-          aria-haspopup="dialog"
-          title="生活動態與技術文章"
-        >
-          <span className="sign">
-            <BookOpen />
-            <span>
-              閱讀文章<small>技術研究</small>
-            </span>
-          </span>
-        </button>
-        <button className="shop weapons" onClick={() => enter('armory')} aria-haspopup="dialog">
-          <span className="sign">
-            <SquareTerminal />
-            <span>
-              查看技能<small>Skills</small>
-            </span>
-          </span>
-        </button>
-        <button className="shop hall" onClick={() => enter('guild')} aria-haspopup="dialog">
-          <span className="sign">
-            <FolderOpen />
-            <span>
-              瀏覽專案<small>Projects</small>
-            </span>
-          </span>
-        </button>
-        <div className="shop gate">
-          <a
-            className="sign"
-            href="/assets/English_CV.pdf"
-            download="Harry_Ju_Resume.pdf"
-            onClick={confirmResume}
-          >
-            <Download />
-            <span>
-              下載履歷<small>PDF</small>
-            </span>
-          </a>
-          <a className="preview" href="/assets/English_CV.pdf" target="_blank" rel="noopener">
-            <FileText />
-            預覽履歷
-          </a>
-        </div>
-      </nav>
-      <div className="bag-area" hidden={open}>
-        <button
-          className="sign pack"
-          ref={bag}
-          aria-expanded={open}
-          aria-controls="status"
-          aria-keyshortcuts="B"
-          onClick={() => setOpen(true)}
-        >
-          <Backpack />
-          <span>
-            個人資料<small>Status</small>
-          </span>
-        </button>
-        <span className="hint" role="status">
-          點擊「個人資料」或按 <kbd>B</kbd> 重新開啟
-        </span>
-      </div>
+      <Town
+        paused={open || !!building}
+        enter={enter}
+        showProfile={() => setOpen(true)}
+        showResume={showResume}
+      />
       <div
         className="veil"
         hidden={!open}
@@ -164,17 +129,17 @@ export default function Village() {
           id="status"
           role="dialog"
           aria-modal="true"
-          aria-label="個人狀態"
+          aria-label="角色狀態"
         >
           <div className="notice">
             <div className="status-title">
               <Backpack />
-              <span>個人狀態</span>
-              <small>STATUS</small>
+              <span>角色狀態</span>
+              <ExitVillage />
               <button
                 className="close"
-                aria-label="收起個人狀態"
-                title="收起個人狀態 (Esc)"
+                aria-label="收起角色狀態"
+                title="收起角色狀態 (Esc)"
                 onClick={() => setOpen(false)}
               >
                 <X />
@@ -185,7 +150,7 @@ export default function Village() {
                 <div className="snapshot">
                   <img
                     src="/assets/profile.png"
-                    alt="Harry Ju profile photo"
+                    alt="朱達道 Harry Ju 的照片"
                     width="1536"
                     height="1024"
                     fetchPriority="high"
@@ -193,8 +158,8 @@ export default function Village() {
                 </div>
                 <div>
                   <h1>Harry Ju</h1>
-                  <div className="origin">Ju Ta Tao · Taiwan</div>
-                  <strong>Embedded Software Engineer</strong>
+                  <div className="origin">楓葉鎮 · 冒險者</div>
+                  <strong>嵌入式機械工匠</strong>
                   <div className="meters" role="group" aria-label="角色狀態">
                     <div className="hp" title="生命值">
                       <Heart />
@@ -214,19 +179,19 @@ export default function Village() {
               <ul className="effects" aria-label="狀態效果">
                 <li>
                   <Learning />
-                  大量學習精進中
+                  學習加速
                 </li>
                 <li lang="en">
                   <Coding />
-                  coding...
+                  Coding +1
                 </li>
                 <li>
                   <Movie />
-                  複習蜘蛛人新宇宙中
+                  電影鑑賞中
                 </li>
               </ul>
               <div className="profile-heading" ref={historyHeading}>
-                <h2>個人簡介</h2>
+                <h2>冒險者檔案</h2>
                 <button
                   type="button"
                   className="history-toggle"
@@ -234,67 +199,65 @@ export default function Village() {
                   aria-expanded={historyOpen}
                   onClick={() => setHistoryOpen(!historyOpen)}
                 >
-                  {historyOpen ? '收起學經歷' : '展開學經歷'}
+                  {historyOpen ? '收起冒險紀錄' : '展開冒險紀錄'}
                   <ChevronDown />
                 </button>
               </div>
               <section className="credential job" aria-label="現職與年資" hidden={historyOpen}>
-                <span className="stat-label"><Armor />職業</span>
-                <span>Moxa · 嵌入式韌體開發</span>
+                <span className="stat-label">
+                  <Armor />
+                  職業
+                </span>
+                <span>Moxa · 韌體工匠</span>
                 <MoxaTenure open={open} />
               </section>
-              <section className="credential" aria-label="學歷" hidden={historyOpen}>
-                <span className="stat-label"><School />學歷</span>
+              <section className="credential" aria-label="師承" hidden={historyOpen}>
+                <span className="stat-label">
+                  <School />
+                  師承
+                </span>
                 <span>
                   中正大學 資工碩士 <b>·</b> 長庚大學 資工學士
                 </span>
               </section>
-              <section id="history" className="history" hidden={!historyOpen} aria-label="學經歷">
+              <section id="history" className="history" hidden={!historyOpen} aria-label="冒險紀錄">
                 <dl>
-                  <div>
-                    <dt>{moxaPeriod}</dt>
-                    <dd>
-                      <strong>Moxa Inc. · Software Engineer R&amp;D</strong>
-                      負責嵌入式產品的通訊模組，與產品、QA 和前端團隊一起排查客戶現場的問題。
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>2019.07 – 09</dt>
-                    <dd>
-                      <strong>中央研究院 · 實習生</strong>開發語音辨識網頁應用程式。
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>2020 – 2022</dt>
-                    <dd>
-                      <strong>國立中正大學 · 資訊工程碩士</strong>以 PyTorch 研究低資源語音辨識。
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>2015 – 2020</dt>
-                    <dd>
-                      <strong>長庚大學 · 資訊工程學士</strong>實作 ARM 嵌入式系統和語音辨識專案。
-                    </dd>
-                  </div>
+                  {history.map(({ period, name, role, detail }) => (
+                    <div key={name}>
+                      <dt>{period}</dt>
+                      <dd>
+                        <strong>
+                          {name} · {role}
+                        </strong>
+                        {detail}
+                      </dd>
+                    </div>
+                  ))}
                 </dl>
               </section>
               <div className="credential contact">
-                <span className="stat-label"><Mail />信箱</span>
+                <span className="stat-label">
+                  <Mail />
+                  信鴿
+                </span>
                 <a className="email" href="mailto:harryju3@gmail.com">
                   harryju3@gmail.com
                 </a>
               </div>
               <p>
-                我負責工業通訊協定與模組開發，喜歡和不同團隊一起追查問題，讓設備在有限的硬體資源下穩定運作。
+                我在工坊裡打造工業通訊韌體。設備失去聯繫時，就和夥伴沿著封包的足跡，找出故障源。
               </p>
               <section className="skills" aria-labelledby="skills-heading">
                 <div className="profile-heading">
-                  <h2 id="skills-heading">技術專長</h2>
+                  <h2 id="skills-heading">已習得技能</h2>
                 </div>
                 <dl>
                   {abilities.map(({ title, icon: Icon, tools }) => (
                     <div key={title}>
-                      <dt className="stat-label"><Icon />{title}</dt>
+                      <dt className="stat-label">
+                        <Icon />
+                        {title}
+                      </dt>
                       <dd>{tools.join(' / ')}</dd>
                     </div>
                   ))}
@@ -304,33 +267,62 @@ export default function Village() {
           </div>
           <nav className="profile-actions" aria-label="技能、專案、文章與履歷">
             <a href="#skills" aria-haspopup="dialog">
-              <SquareTerminal />
-              查看完整技能
+              <Swords />
+              前往鍛造坊
               <ChevronRight className="chevron" />
             </a>
             <a href="#projects" aria-haspopup="dialog">
-              <FolderOpen />
-              瀏覽專案作品
+              <Castle />
+              前往冒險公會
               <ChevronRight className="chevron" />
             </a>
             <a href="#articles" aria-haspopup="dialog">
               <BookOpen />
-              瀏覽文章目錄
+              前往藏書塔
               <ChevronRight className="chevron" />
             </a>
             <a href="/assets/English_CV.pdf" target="_blank" rel="noopener">
               <FileText />
-              預覽履歷
+              預覽通行證
               <small>PDF</small>
             </a>
-            <a href="/assets/English_CV.pdf" download="Harry_Ju_Resume.pdf" onClick={confirmResume}>
+            <button type="button" onClick={showResume} aria-haspopup="dialog">
               <Download />
               下載履歷
               <small>PDF</small>
-            </a>
+            </button>
           </nav>
         </aside>
       </div>
+      <dialog
+        className="resume-prompt"
+        ref={resume}
+        aria-labelledby="resume-title"
+        aria-describedby="resume-description"
+      >
+        <div className="status-title">
+          <ScrollText />
+          旅人通行證
+          <button className="close" aria-label="關閉" onClick={() => resume.current?.close()}>
+            <X />
+          </button>
+        </div>
+        <div className="prompt-paper">
+          <h2 id="resume-title">是否下載履歷？</h2>
+          <p id="resume-description">朱達道 Harry Ju · 英文履歷 PDF</p>
+          <div>
+            <button onClick={() => resume.current?.close()}>取消</button>
+            <a
+              href="/assets/English_CV.pdf"
+              download="Harry_Ju_Resume.pdf"
+              onClick={() => resume.current?.close()}
+            >
+              <Download />
+              確認下載
+            </a>
+          </div>
+        </div>
+      </dialog>
       {dialog}
     </main>
   );

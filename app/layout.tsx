@@ -3,8 +3,8 @@ import './globals.css';
 import ThemeRegistry from './theme';
 
 export const metadata: Metadata = {
-  title: 'Harry Ju',
-  description: 'Personal website of Harry Ju, Embedded Software Engineer.',
+  title: '朱達道 Harry Ju — Embedded Software Engineer',
+  description: '朱達道 Harry Ju 在 Moxa 開發工業通訊韌體。瀏覽嵌入式系統專案、技術文章與學經歷。',
 };
 
 export default function RootLayout({
@@ -13,7 +13,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="zh-Hant">
       <body>
         <ThemeRegistry>{children}</ThemeRegistry>
       </body>

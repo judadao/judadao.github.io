@@ -1,6 +1,5 @@
 import data from './articles.json';
 
-export const articlesTitle = '技術研究文章以及心得';
 export const collections = data.collections;
 export type Collection = (typeof collections)[number];
 export type Article = {

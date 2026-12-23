@@ -8,32 +8,33 @@ const { articles }: { articles: Article[] } = JSON.parse(
 const gameArticle = articles.find(({ slug }) => slug === 'godot-ai')!;
 const gameArticleLink = '閱讀全文 · ' + gameArticle.title;
 
-test('shows the photo, summary, education and skills immediately', async ({ page }) => {
-  await page.goto('/');
+test('character sheet shows the portrait, summary, education and skills', async ({ page }) => {
+  await page.goto('/rpg');
+  await page.locator('.pack').click();
   await expect(page.getByRole('heading', { name: 'Harry Ju' })).toBeVisible();
   const job = page.getByRole('region', { name: '現職與年資' });
   await expect(job).toBeInViewport();
-  await expect(job).toContainText('Moxa · 嵌入式韌體開發');
+  await expect(job).toContainText('Moxa · 韌體工匠');
   await expect(job).toContainText(/\d+ 年/);
   await expect(page.getByText(/中正大學 資工碩士/)).toBeVisible();
-  await expect(page.getByRole('heading', { name: '技術專長' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '已習得技能' })).toBeVisible();
   await expect(page.getByRole('list', { name: '狀態效果' }).getByRole('listitem')).toHaveText([
-    '大量學習精進中',
-    'coding...',
-    '複習蜘蛛人新宇宙中',
+    '學習加速',
+    'Coding +1',
+    '電影鑑賞中',
   ]);
   await expect(page.getByText('Modbus TCP / MQTT / SNMP')).toBeVisible();
-  const photo = page.getByAltText('Harry Ju profile photo');
+  const photo = page.getByAltText('朱達道 Harry Ju 的照片');
   await expect(photo).toHaveAttribute('src', '/assets/profile.png');
   await expect(photo).toHaveJSProperty('naturalWidth', 1536);
   await expect(photo).toHaveCSS('image-rendering', 'auto');
   const status = page.locator('#status');
-  await status.getByRole('button', { name: '展開學經歷' }).press('Enter');
+  await status.getByRole('button', { name: '展開冒險紀錄' }).press('Enter');
   await expect(status.getByText('中央研究院 · 實習生')).toBeVisible();
   await expect(status.getByText(/以 PyTorch 研究/)).toBeVisible();
   await expect(job).toBeHidden();
   await expect(page.locator('dialog.room')).not.toBeVisible();
-  await status.getByRole('button', { name: '收起學經歷' }).press('Space');
+  await status.getByRole('button', { name: '收起冒險紀錄' }).press('Space');
   await expect(job).toBeVisible();
   await expect(status.getByText('中央研究院 · 實習生')).not.toBeVisible();
 });
@@ -43,18 +44,20 @@ test('Moxa tenure updates by Taiwan calendar month when reopening the bag', asyn
     Object.defineProperty(window, 'WebGL2RenderingContext', { value: undefined });
   });
   await page.clock.setFixedTime(new Date('2026-12-31T15:59:00Z'));
-  await page.goto('/');
+  await page.goto('/rpg');
+  await page.locator('.pack').click();
   const tenure = page.locator('.tenure');
   await expect(tenure).toHaveText('3 年 11 個月');
-  await page.getByRole('button', { name: '收起個人狀態' }).click();
+  await page.getByRole('button', { name: '收起角色狀態' }).click();
   await page.clock.setFixedTime(new Date('2026-12-31T16:00:00Z'));
-  await page.getByRole('button', { name: /個人資料/ }).click();
+  await page.getByRole('button', { name: /角色狀態/ }).click();
   await expect(tenure).toHaveText('4 年');
 });
 
 test('opens skill details and closes the weapon shop', async ({ page }) => {
-  await page.goto('/');
-  await page.getByRole('button', { name: '收起個人狀態' }).click();
+  await page.goto('/rpg');
+  await page.locator('.pack').click();
+  await page.getByRole('button', { name: '收起角色狀態' }).click();
   await page.getByRole('button', { name: /查看技能/ }).click();
   const dialog = page.getByRole('dialog');
   const work = dialog.getByRole('region', { name: 'Moxa' });
@@ -65,26 +68,27 @@ test('opens skill details and closes the weapon shop', async ({ page }) => {
   const independent = dialog.getByRole('region', { name: '學術研究與自主開發' });
   await expect(independent.getByText(/在 ESP32 上開發/)).toBeVisible();
   await expect(independent.getByText(/低資源語音辨識/)).toBeVisible();
-  await dialog.getByRole('button', { name: '返回街景' }).click();
+  await dialog.getByRole('button', { name: '返回鎮上' }).click();
   await expect(dialog).not.toBeVisible();
 });
 
 test('checkpoint downloads the resume and profile opens the PDF', async ({ page, request }) => {
-  await page.goto('/');
-  await page.getByRole('button', { name: '收起個人狀態' }).click();
-  const downloadResume = page.getByRole('link', { name: /下載履歷/ });
-  page.once('dialog', async (prompt) => {
-    expect(prompt.type()).toBe('confirm');
-    expect(prompt.message()).toBe('是否下載履歷 PDF？');
-    await prompt.accept();
-  });
+  await page.goto('/rpg');
+  await page.locator('.pack').click();
+  await page.getByRole('button', { name: '收起角色狀態' }).click();
+  await page.getByRole('button', { name: /下載履歷/ }).click();
+  const prompt = page.getByRole('dialog', { name: '是否下載履歷？' });
+  await expect(prompt).toBeVisible();
+  const downloadResume = prompt.getByRole('link', { name: '確認下載' });
+  await expect(downloadResume).toHaveAttribute('href', '/assets/English_CV.pdf');
+  await expect(downloadResume).toHaveAttribute('download', 'Harry_Ju_Resume.pdf');
   const pending = page.waitForEvent('download');
   await downloadResume.click();
   expect((await pending).suggestedFilename()).toMatch(/^(Harry_Ju_Resume|English_CV)\.pdf$/);
-  await expect(downloadResume).toHaveAttribute('href', '/assets/English_CV.pdf');
-  await expect(downloadResume).toHaveAttribute('download', 'Harry_Ju_Resume.pdf');
-  await page.getByRole('button', { name: /個人資料/ }).click();
-  const viewResume = page.locator('#status').getByRole('link', { name: '預覽履歷' });
+  await expect(prompt).toBeHidden();
+  await expect(page).toHaveURL(/\/rpg$/);
+  await page.getByRole('button', { name: /角色狀態/ }).click();
+  const viewResume = page.locator('#status').getByRole('link', { name: '預覽通行證' });
   await expect(viewResume).toHaveAttribute('href', '/assets/English_CV.pdf');
   await expect(viewResume).toHaveAttribute('target', '_blank');
   const pdfResponse = await request.get('/assets/English_CV.pdf');
@@ -104,11 +108,12 @@ test('print resume route renders the PDF source layout', async ({ page }) => {
 });
 
 test('project links open the expected external targets', async ({ page }) => {
-  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.goto('/rpg', { waitUntil: 'domcontentloaded' });
+  await page.locator('.pack').click();
 
-  await page.getByRole('button', { name: '收起個人狀態' }).click();
+  await page.getByRole('button', { name: '收起角色狀態' }).click();
   await page.getByRole('button', { name: /瀏覽專案/ }).click();
-  const projects = page.getByRole('dialog', { name: '專案作品' });
+  const projects = page.getByRole('dialog', { name: '公會作品集' });
   await expect(projects.locator('h3 + p.overview')).toHaveCount(3);
   await expect(projects.getByRole('heading', { level: 3 })).toHaveText([
     '新產品開發｜通訊協定模組',
@@ -134,7 +139,9 @@ test('project links open the expected external targets', async ({ page }) => {
     /高負載.*回歸測試/,
   ]);
   const maintenance = projects.getByRole('article').filter({ hasText: '既有產品維護' });
-  await expect(maintenance.locator('.overview')).toContainText(/客戶.*舊機種.*硬體限制.*韌體.*穩定性/);
+  await expect(maintenance.locator('.overview')).toContainText(
+    /客戶.*舊機種.*硬體限制.*韌體.*穩定性/,
+  );
   await expect(maintenance.getByRole('term')).toHaveText([
     '現場排查',
     '根因定位',
@@ -151,10 +158,15 @@ test('project links open the expected external targets', async ({ page }) => {
   await expect(event.locator('.overview')).toContainText(/跨部門.*公司年度研發盛會.*高度好評/);
   await expect(event.locator('.overview strong')).toContainText('高度好評');
   await expect(event).not.toContainText('上千');
-  await expect(event.getByRole('term')).toHaveText(['內容企劃', '跨組協調', '進度管理', '資源調度']);
+  await expect(event.getByRole('term')).toHaveText([
+    '內容企劃',
+    '跨組協調',
+    '進度管理',
+    '資源調度',
+  ]);
   await expect(event).toContainText(/研發成果展.*技術演講.*講者.*籌備時程.*活動預算.*人力/);
   await expect(projects.locator('.pixel-icon')).toHaveCount(0);
-  await page.getByRole('button', { name: '個人專案' }).click();
+  await page.getByRole('button', { name: '個人創作' }).click();
   await expect(projects.locator('.pixel-icon')).toHaveCount(0);
   await expect(projects.locator('h3 + p.overview')).toHaveCount(3);
   await expect(projects.getByRole('heading', { level: 3 })).toHaveText([
@@ -175,18 +187,28 @@ test('project links open the expected external targets', async ({ page }) => {
   await scheduling.getByRole('button', { name: /收起排班示範/ }).click();
   await expect(demo).toHaveCount(0);
   const mqtt = projects.getByRole('article').filter({ hasText: 'MQTT' });
-  await expect(mqtt.getByRole('term')).toHaveText(['嵌入式部署', '負載平衡', '故障復原', '實測結果']);
+  await expect(mqtt.getByRole('term')).toHaveText([
+    '嵌入式部署',
+    '負載平衡',
+    '故障復原',
+    '實測結果',
+  ]);
   await expect(mqtt.locator('.overview')).toContainText('六台 ESP32');
   await expect(mqtt).toContainText(/ESP32.*W5500.*Linux.*故障切換/);
   await expect(mqtt).toContainText(/單一 Broker.*Mosquitto/);
   await expect(mqtt).toContainText(/Zephyr RTOS.*動態分配連線與主題訂閱.*自動切換到可用節點/);
   const game = projects.getByRole('article').filter({ hasText: '個人遊戲開發' });
   await expect(game.getByRole('term')).toHaveText(['需求拆解', '流程設計', '工具整合', '整合驗收']);
-  await expect(game).toContainText(/遊戲設計.*整合驗收.*玩法.*系統.*美術.*Godot.*自動測試.*畫面擷取/);
+  await expect(game).toContainText(
+    /遊戲設計.*整合驗收.*玩法.*系統.*美術.*Godot.*自動測試.*畫面擷取/,
+  );
   const githubLink = mqtt.getByRole('link', { name: 'GitHub' });
   const linkedInLink = mqtt.getByRole('link', { name: 'LinkedIn' });
 
-  await expect(githubLink).toHaveAttribute('href', 'https://github.com/judadao/mqtt_field_bridge_app');
+  await expect(githubLink).toHaveAttribute(
+    'href',
+    'https://github.com/judadao/mqtt_field_bridge_app',
+  );
   await expect(githubLink).toHaveAttribute('target', '_blank');
 
   await expect(linkedInLink).toHaveAttribute(
@@ -202,13 +224,13 @@ test('the street can reopen projects immediately and when the URL already points
   await page.addInitScript(() => {
     Object.defineProperty(window, 'WebGL2RenderingContext', { value: undefined });
   });
-  await page.goto('/#projects');
-  const room = page.getByRole('dialog', { name: '專案作品' });
-  const back = room.getByRole('button', { name: '返回街景' });
+  await page.goto('/rpg#projects');
+  const room = page.getByRole('dialog', { name: '公會作品集' });
+  const back = room.getByRole('button', { name: '返回鎮上' });
   await expect(back).toBeVisible();
   await back.evaluate((button: HTMLButtonElement) => {
     button.click();
-    document.querySelector<HTMLButtonElement>('.street .hall')!.click();
+    document.querySelector<HTMLButtonElement>('.street .guild')!.click();
   });
   await expect(room).toBeVisible();
   await expect(page).toHaveURL(/#projects$/);
@@ -224,16 +246,17 @@ test('profile, skills and projects link to the searchable article catalog', asyn
     Object.defineProperty(window, 'WebGL2RenderingContext', { value: undefined });
   });
   await page.setViewportSize({ width: 320, height: 568 });
-  await page.goto('/');
-  const profile = page.getByRole('dialog', { name: '個人狀態' });
-  const articleLink = profile.getByRole('link', { name: '瀏覽文章目錄' });
+  await page.goto('/rpg');
+  await page.locator('.pack').click();
+  const profile = page.getByRole('dialog', { name: '角色狀態' });
+  const articleLink = profile.getByRole('link', { name: '前往藏書塔' });
   await expect(articleLink).toHaveAttribute('href', '#articles');
   await expect(articleLink).toBeInViewport({ ratio: 1 });
   await articleLink.click();
-  const latest = page.getByRole('dialog', { name: '文章目錄' });
+  const latest = page.getByRole('dialog', { name: '藏書塔手札' });
   await expect(latest.getByRole('heading', { level: 3 })).toHaveText(['生活動態', '技術文章']);
   await latest.getByRole('link', { name: '查看全部技術文章' }).click();
-  const room = page.getByRole('dialog', { name: '技術研究文章以及心得' });
+  const room = page.getByRole('dialog', { name: '技術卷宗' });
   const filters = room.getByRole('group', { name: '文章分類' });
   const search = room.getByRole('searchbox', { name: '搜尋文章' });
   for (const name of ['全部', '遊戲開發', '程式設計', '建置部署', 'AI 相關']) {
@@ -252,69 +275,95 @@ test('profile, skills and projects link to the searchable article catalog', asyn
   await expect(room.getByText('找不到符合搜尋條件的文章。')).toBeVisible();
   await room.getByRole('button', { name: '查看全部文章' }).click();
   await expect(search).toHaveValue('');
-  await expect(filters.getByRole('button', { name: '全部' })).toHaveAttribute('aria-pressed', 'true');
-  await room.getByRole('link', { name: '瀏覽技能' }).click();
-  await expect(page.getByRole('dialog', { name: '專業技能' })).toBeVisible();
+  await expect(filters.getByRole('button', { name: '全部' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await room.getByRole('link', { name: '鍛造坊' }).click();
+  await expect(page.getByRole('dialog', { name: '鍛造坊技能樹' })).toBeVisible();
   for (const hash of ['#skills', '#projects']) {
-    await page.goto('/' + hash);
-    const link = page.getByRole('link', { name: '技術文章目錄' });
+    await page.goto('/rpg' + hash);
+    const link = page.getByRole('link', { name: '藏書塔' });
     await expect(link).toHaveAttribute('href', '#articles/tech');
-    const profileButton = page.getByRole('button', { name: '個人資料', exact: true });
+    const profileButton = page.getByRole('button', { name: '角色狀態', exact: true });
     await expect(link).toBeInViewport({ ratio: 1 });
     const bounds = (await profileButton.boundingBox())!;
     expect((await link.boundingBox())!.x).toBeGreaterThanOrEqual(bounds.x + bounds.width);
     await link.click();
     await expect(room.getByRole('navigation', { name: '文章類型' })).toBeVisible();
   }
-  await room.getByRole('link', { name: '瀏覽專案' }).click();
+  await room.getByRole('link', { name: '冒險公會', exact: true }).click();
   await expect(page).toHaveURL(/#projects$/);
-  await expect(page.getByRole('button', { name: '公司專案' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: '公會製作' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
 });
 
-test('the 3D article catalog opens from the street and links to company projects', async ({ page }) => {
+test('the 3D article catalog opens from the street and links to company projects', async ({
+  page,
+}) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/');
+  await page.goto('/rpg');
+  await page.locator('.pack').click();
   // The profile takes focus once its keyboard listener is attached.
   await expect(page.locator('#status')).toBeFocused();
   await page.keyboard.press('Escape');
   const entrance = page.getByRole('button', { name: /閱讀文章/ });
   await expect(entrance).toBeInViewport();
-  await expect(entrance).toContainText('技術研究');
+  await expect(entrance).toContainText('藏書塔');
   await entrance.click();
   const academy = page.getByRole('dialog');
-  await expect(academy.getByRole('heading', { name: '文章目錄' })).toBeVisible();
+  await expect(academy.getByRole('heading', { name: '藏書塔手札' })).toBeVisible();
   await expect(academy.locator('canvas')).toHaveAttribute('data-ready', 'true', { timeout: 15000 });
   await academy.getByRole('link', { name: gameArticleLink, exact: true }).click();
   await expect(page).toHaveURL(/#articles\/godot-ai$/);
-  const articleTitle = academy.getByRole('heading', { level: 3, name: gameArticle.title, exact: true });
+  const articleTitle = academy.getByRole('heading', {
+    level: 3,
+    name: gameArticle.title,
+    exact: true,
+  });
   await expect(articleTitle).toBeVisible();
   await expect(academy.getByRole('article')).toContainText(gameArticle.sections[0].paragraphs[0]);
-  await expect(academy.getByRole('link', { name: '瀏覽技能' })).toHaveAttribute('href', '#skills');
-  await expect(academy.getByRole('link', { name: '瀏覽專案' })).toHaveAttribute('href', '#projects');
-  await academy.getByRole('link', { name: '查看公司專案' }).click();
+  await expect(academy.getByRole('link', { name: '鍛造坊' })).toHaveAttribute('href', '#skills');
+  await expect(academy.getByRole('link', { name: '冒險公會', exact: true })).toHaveAttribute(
+    'href',
+    '#projects',
+  );
+  await academy.getByRole('link', { name: '前往冒險公會' }).click();
   await expect(page).toHaveURL(/#projects$/);
-  await expect(page.getByRole('button', { name: '公司專案' })).toHaveAttribute('aria-pressed', 'true');
-  await page.getByRole('button', { name: '個人專案' }).click();
+  await expect(page.getByRole('button', { name: '公會製作' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await page.getByRole('button', { name: '個人創作' }).click();
   await page.getByRole('link', { name: '閱讀遊戲開發筆記' }).click();
   await expect(articleTitle).toBeInViewport();
   await academy.getByRole('link', { name: '回文章目錄' }).click();
   await expect(academy.getByRole('navigation', { name: '文章類型' })).toBeInViewport();
   await page.keyboard.press('Escape');
   await expect(entrance).toBeVisible();
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/rpg$/);
 });
 
-test('latest articles pin RD Festival only on the updates preview and keep editing local', async ({ page }) => {
+test('latest articles pin RD Festival only on the updates preview and keep editing local', async ({
+  page,
+}) => {
   await page.addInitScript(() =>
     Object.defineProperty(window, 'WebGL2RenderingContext', { value: undefined }),
   );
-  await page.goto('/#articles');
-  const dialog = page.getByRole('dialog', { name: '文章目錄' });
+  await page.goto('/rpg#articles');
+  const dialog = page.getByRole('dialog', { name: '藏書塔手札' });
   await expect(dialog.getByRole('heading', { level: 3 })).toHaveText(['生活動態', '技術文章']);
   await expect(page.locator('.editor-link')).toHaveCount(0);
   const updates = dialog.getByRole('region', { name: '生活動態' }).getByRole('article');
-  await expect(updates.first().getByRole('heading').getByRole('img', { name: '置頂' })).toBeVisible();
-  await expect(updates.first().locator('h4 > .article-pin + a')).toHaveAttribute('href', '#articles/rd-festival');
+  await expect(
+    updates.first().getByRole('heading').getByRole('img', { name: '置頂' }),
+  ).toBeVisible();
+  await expect(updates.first().locator('h4 > .article-pin + a')).toHaveAttribute(
+    'href',
+    '#articles/rd-festival',
+  );
   await expect(updates.first()).toContainText(/年度盛事.*高度好評/);
   await expect(updates.first()).not.toContainText('上千');
   await expect(dialog.getByRole('img', { name: '置頂' })).toHaveCount(1);
@@ -353,6 +402,7 @@ test('latest articles pin RD Festival only on the updates preview and keep editi
     'true',
   );
   await page.getByRole('link', { name: '技術文章', exact: true }).click();
+  await expect(page.locator('#room-title')).toHaveText('技術卷宗');
   await page.getByRole('searchbox').fill('Docker');
   await page.getByRole('link', { name: /閱讀全文.*Windows/ }).click();
   await expect(page.locator('.essay pre').first()).toContainText('WORKDIR /app');
@@ -367,7 +417,9 @@ test('latest articles pin RD Festival only on the updates preview and keep editi
   );
 });
 
-test('activity photos, CLI captures and MQTT diagrams are local and fit a phone', async ({ page }) => {
+test('activity photos, CLI captures and MQTT diagrams are local and fit a phone', async ({
+  page,
+}) => {
   await page.addInitScript(() =>
     Object.defineProperty(window, 'WebGL2RenderingContext', { value: undefined }),
   );
@@ -377,7 +429,7 @@ test('activity photos, CLI captures and MQTT diagrams are local and fit a phone'
     ['go-moxa-assistant', ['任務清單', '設定 moxaA', '設定 moxaB']],
     ['mqtt-broker-mesh', ['架構圖', '復原流程', '訊息時序']],
   ] as const) {
-    await page.goto('/#articles/' + slug);
+    await page.goto('/rpg#articles/' + slug);
     if (slug === 'rd-festival') {
       await expect(page.locator('.essay')).toContainText(/年度盛事.*高度好評/);
       await expect(page.locator('.essay')).not.toContainText('上千');
@@ -398,30 +450,35 @@ test('activity photos, CLI captures and MQTT diagrams are local and fit a phone'
           ),
         )
         .toBe(true);
-      expect(await page.locator('dialog.room').evaluate((e) => e.scrollWidth - e.clientWidth)).toBe(0);
+      expect(await page.locator('dialog.room').evaluate((e) => e.scrollWidth - e.clientWidth)).toBe(
+        0,
+      );
     }
   }
 });
 
-test('article links work directly and the four street signs fit on small screens without 3D', async ({
+test('article links work directly and all five street signs fit on small screens without 3D', async ({
   page,
 }) => {
   await page.addInitScript(() => {
     Object.defineProperty(window, 'WebGL2RenderingContext', { value: undefined });
   });
   await page.setViewportSize({ width: 320, height: 568 });
-  await page.goto('/#articles/godot-ai');
-  const academy = page.getByRole('dialog', { name: '技術研究文章以及心得' });
+  await page.goto('/rpg#articles/godot-ai');
+  const academy = page.getByRole('dialog', { name: '技術卷宗' });
   await expect(academy.getByRole('heading', { level: 3 })).toHaveText(gameArticle.title);
   await expect(academy.locator('canvas')).toBeHidden();
   await expect(academy.getByRole('link', { name: '回文章目錄' })).toBeVisible();
   expect(await academy.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
-  await academy.getByRole('button', { name: '返回街景' }).click();
+  await academy.getByRole('button', { name: '返回鎮上' }).click();
   const signs = page.locator('.street .sign');
-  await expect(signs).toHaveCount(4);
+  await expect(signs).toHaveCount(5);
   for (const [width, height] of [
     [320, 568],
     [390, 844],
+    [568, 320],
+    [740, 360],
+    [768, 1024],
     [844, 390],
     [1024, 768],
     [1440, 850],
@@ -431,7 +488,16 @@ test('article links work directly and the four street signs fit on small screens
       const boxes = items.map((item) => item.getBoundingClientRect());
       return boxes.every(
         (box, i) =>
-          box.left >= (boxes[i - 1]?.right ?? 0) &&
+          box.left >= 0 &&
+          box.top >= 0 &&
+          boxes.every(
+            (other, j) =>
+              i === j ||
+              other.right <= box.left ||
+              other.left >= box.right ||
+              other.bottom <= box.top ||
+              other.top >= box.bottom,
+          ) &&
           box.right <= window.innerWidth &&
           box.height >= 44 &&
           box.bottom <= window.innerHeight,
@@ -444,7 +510,7 @@ test('article links work directly and the four street signs fit on small screens
 test('article and portfolio navigation share one row inside the scene column', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   for (const destination of ['projects', 'skills', 'articles']) {
-    await page.goto('/#' + destination);
+    await page.goto('/rpg#' + destination);
     const room = page.locator('dialog.room');
     await expect(room.locator('header .chapter-mark.lucide')).toHaveCount(1);
     await expect(room.locator('.pixel-icon')).toHaveCount(0);
@@ -457,10 +523,14 @@ test('article and portfolio navigation share one row inside the scene column', a
         const buttons = [...root.querySelectorAll('.room-nav :is(button, a)')]
           .map((item) => item.getBoundingClientRect())
           .filter((rect) => rect.width > 0);
-        return root.clientWidth === root.scrollWidth && buttons.every((rect, index) =>
-          Math.abs(rect.top - buttons[0].top) < 1 &&
-          rect.left >= (buttons[index - 1]?.right ?? 0) &&
-          rect.right <= scene.right,
+        return (
+          root.clientWidth === root.scrollWidth &&
+          buttons.every(
+            (rect, index) =>
+              Math.abs(rect.top - buttons[0].top) < 1 &&
+              rect.left >= (buttons[index - 1]?.right ?? 0) &&
+              rect.right <= scene.right,
+          )
         );
       });
       expect(fits, destination + ' navigation at ' + width + 'px').toBe(true);
@@ -472,11 +542,11 @@ test('project tabs keep their position when changing between long and short cont
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/#projects');
-  const room = page.getByRole('dialog', { name: '專案作品' });
+  await page.goto('/rpg#projects');
+  const room = page.getByRole('dialog', { name: '公會作品集' });
   const tabs = room.getByRole('group', { name: '專案分類' });
-  const company = tabs.getByRole('button', { name: '公司專案' });
-  const personal = tabs.getByRole('button', { name: '個人專案' });
+  const company = tabs.getByRole('button', { name: '公會製作' });
+  const personal = tabs.getByRole('button', { name: '個人創作' });
   await expect(company).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
   for (const [width, height] of [
@@ -506,20 +576,22 @@ test('small screens keep navigation functional without 3D', async ({ page }) => 
   });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.setViewportSize({ width: 360, height: 740 });
-  await page.goto('/');
+  await page.goto('/rpg');
+  await page.locator('.pack').click();
   await expect(page.getByRole('heading', { name: 'Harry Ju' })).toBeVisible();
-  await page.getByRole('button', { name: '收起個人狀態' }).click();
+  await page.getByRole('button', { name: '收起角色狀態' }).click();
   for (const el of await page.locator('.sign').all()) await expect(el).toBeInViewport({ ratio: 1 });
   await page.getByRole('button', { name: /瀏覽專案/ }).click();
-  await page.getByRole('button', { name: '個人專案' }).click();
+  await page.getByRole('button', { name: '個人創作' }).click();
   await expect(page.getByRole('link', { name: 'GitHub' })).toBeVisible();
-  await page.getByRole('button', { name: '返回街景' }).click();
+  await page.getByRole('button', { name: '返回鎮上' }).click();
   await expect(page.getByRole('dialog')).not.toBeVisible();
 });
 
-test('status is open on arrival and can be collapsed and reopened', async ({ page }) => {
-  await page.goto('/');
-  const profile = page.getByRole('button', { name: /個人資料/ });
+test('character sheet opens with B and can be collapsed and reopened', async ({ page }) => {
+  await page.goto('/rpg');
+  await page.keyboard.press('b');
+  const profile = page.getByRole('button', { name: /角色狀態/ });
   await expect(page.locator('#status')).toBeVisible();
   await expect(page.getByText('HP', { exact: true })).toBeVisible();
   await expect(page.getByText('MP', { exact: true })).toBeVisible();
@@ -527,35 +599,32 @@ test('status is open on arrival and can be collapsed and reopened', async ({ pag
   await expect(page.locator('#status')).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(page.locator('#status')).toBeHidden();
-  await expect(page.getByRole('link', { name: '預覽履歷' })).toHaveAttribute(
-    'href',
-    '/assets/English_CV.pdf',
-  );
-  await expect(page.locator('.hint')).toHaveText('點擊「個人資料」或按 B 重新開啟');
+  await expect(page.locator('.hud, .movement, .interact, .hint')).toHaveCount(0);
   await profile.click();
   await expect(page.locator('#status')).toBeVisible();
 });
 
 test('cancelling either resume action leaves the current view intact', async ({ page }) => {
-  await page.goto('/');
-  let prompts = 0;
+  await page.goto('/rpg');
+  await page.locator('.pack').click();
   const downloads: string[] = [];
   page.on('download', (file) => downloads.push(file.suggestedFilename()));
-  page.on('dialog', async (prompt) => {
-    expect(prompt.type()).toBe('confirm');
-    expect(prompt.message()).toBe('是否下載履歷 PDF？');
-    prompts++;
-    await prompt.dismiss();
-  });
+  const prompt = page.getByRole('dialog', { name: '是否下載履歷？' });
   await page
     .locator('#status')
-    .getByRole('link', { name: /下載履歷/ })
+    .getByRole('button', { name: /下載履歷/ })
     .click();
+  await expect(prompt).toBeVisible();
+  await prompt.getByRole('button', { name: '取消' }).click();
+  await expect(prompt).toBeHidden();
   await expect(page.locator('#status')).toBeVisible();
-  await page.locator('.veil').click({ position: { x: 6, y: 6 } });
-  await page.getByRole('link', { name: /下載履歷/ }).click();
+  await page.keyboard.press('b');
+  await page.getByRole('button', { name: /下載履歷/ }).click();
+  await expect(prompt).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(prompt).toBeHidden();
   await expect(page.locator('.pack')).toBeVisible();
-  expect(prompts).toBe(2);
+  await expect(page).toHaveURL(/\/rpg$/);
   expect(downloads).toEqual([]);
 });
 
@@ -563,10 +632,11 @@ test('profile shortcuts open each room and return to the street', async ({ page 
   await page.addInitScript(() => {
     Object.defineProperty(window, 'WebGL2RenderingContext', { value: undefined });
   });
-  await page.goto('/');
+  await page.goto('/rpg');
+  await page.locator('.pack').click();
   for (const [label, hash, title] of [
-    ['查看完整技能', '#skills', '專業技能'],
-    ['瀏覽專案作品', '#projects', '專案作品'],
+    ['前往鍛造坊', '#skills', '鍛造坊技能樹'],
+    ['前往冒險公會', '#projects', '公會作品集'],
   ]) {
     const link = page.getByRole('link', { name: label });
     await expect(link).toHaveAttribute('href', hash);
@@ -574,9 +644,9 @@ test('profile shortcuts open each room and return to the street', async ({ page 
     await expect(page.locator('#status')).toBeHidden();
     await expect(page.getByRole('dialog', { name: title })).toBeVisible();
     await expect(page).toHaveURL(new RegExp(hash + '$'));
-    await page.getByRole('button', { name: '返回街景' }).click();
-    await expect(page.getByRole('button', { name: /個人資料/ })).toBeVisible();
-    await expect(page).toHaveURL(/\/$/);
+    await page.getByRole('button', { name: '返回鎮上' }).click();
+    await expect(page.getByRole('button', { name: /角色狀態/ })).toBeVisible();
+    await expect(page).toHaveURL(/\/rpg$/);
     await page.locator('.pack').click();
   }
 });
@@ -585,9 +655,9 @@ test('skill and project pages link to each other, the profile and the street', a
   await page.addInitScript(() => {
     Object.defineProperty(window, 'WebGL2RenderingContext', { value: undefined });
   });
-  await page.goto('/#skills');
+  await page.goto('/rpg#skills');
   const room = page.locator('dialog.room');
-  await expect(room).toHaveAccessibleName('專業技能');
+  await expect(room).toHaveAccessibleName('鍛造坊技能樹');
   await expect(room.locator('.pixel-icon')).toHaveCount(0);
   await expect(room.getByRole('heading', { level: 3 })).toHaveText([
     'Moxa 2023.01 – 至今',
@@ -600,21 +670,24 @@ test('skill and project pages link to each other, the profile and the street', a
     '語音辨識與深度學習',
     'ESP32 韌體開發',
   ]);
-  await expect(room.getByRole('button', { name: '返回街景' })).toBeFocused();
-  await room.getByRole('link', { name: '瀏覽專案' }).click();
-  await expect(room).toHaveAccessibleName('專案作品');
+  await expect(room.getByRole('button', { name: '返回鎮上' })).toBeFocused();
+  await room.getByRole('link', { name: '冒險公會', exact: true }).click();
+  await expect(room).toHaveAccessibleName('公會作品集');
   await expect(page).toHaveURL(/#projects$/);
-  await expect(room.getByRole('button', { name: '公司專案' })).toHaveAttribute('aria-pressed', 'true');
-  await room.getByRole('button', { name: '個人專案' }).click();
+  await expect(room.getByRole('button', { name: '公會製作' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await room.getByRole('button', { name: '個人創作' }).click();
   await expect(room.getByRole('heading', { name: '個人遊戲開發' })).toBeVisible();
-  await room.getByRole('button', { name: '公司專案' }).click();
+  await room.getByRole('button', { name: '公會製作' }).click();
   await expect(room.getByText('Moxa', { exact: true })).toBeVisible();
-  await room.getByRole('link', { name: '查看技能' }).click();
-  await expect(room).toHaveAccessibleName('專業技能');
-  await room.getByRole('button', { name: '個人資料' }).click();
+  await room.getByRole('link', { name: '鍛造坊' }).click();
+  await expect(room).toHaveAccessibleName('鍛造坊技能樹');
+  await room.getByRole('button', { name: '角色狀態' }).click();
   await expect(page.locator('#status')).toBeVisible();
-  await expect(page).toHaveURL(/\/$/);
-  await page.getByRole('link', { name: '瀏覽專案作品' }).click();
+  await expect(page).toHaveURL(/\/rpg$/);
+  await page.getByRole('link', { name: '前往冒險公會' }).click();
   await expect(room).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(room).not.toBeVisible();
@@ -627,10 +700,11 @@ test('all five actions stay outside the profile panel and in view', async ({ pag
   await page.addInitScript(() => {
     Object.defineProperty(window, 'WebGL2RenderingContext', { value: undefined });
   });
-  await page.goto('/');
+  await page.goto('/rpg');
+  await page.locator('.pack').click();
   const actions = page.getByRole('navigation', { name: '技能、專案、文章與履歷' });
-  await expect(actions.getByRole('link')).toHaveCount(5);
-  await expect(actions.locator('a > svg:first-child')).toHaveCount(5);
+  await expect(actions.locator('a,button')).toHaveCount(5);
+  await expect(actions.locator(':is(a,button) > svg:first-child')).toHaveCount(5);
   await expect(actions.locator('.pixel-icon')).toHaveCount(0);
   for (const [width, height] of [
     [1366, 768],
@@ -638,7 +712,7 @@ test('all five actions stay outside the profile panel and in view', async ({ pag
     [320, 568],
   ]) {
     await page.setViewportSize({ width, height });
-    for (const link of await actions.getByRole('link').all()) {
+    for (const link of await actions.locator('a,button').all()) {
       await expect(link).toBeInViewport({ ratio: 1 });
     }
     const panel = (await page.locator('.notice').boundingBox())!;
@@ -652,7 +726,7 @@ test('skill names fit on a single line below each heading', async ({ page }) => 
   await page.addInitScript(() => {
     Object.defineProperty(window, 'WebGL2RenderingContext', { value: undefined });
   });
-  await page.goto('/#skills');
+  await page.goto('/rpg#skills');
   const lists = page.locator('.expertise .technologies');
   await expect(lists).toHaveCount(5);
   await page.evaluate(() => document.fonts.ready);
@@ -665,10 +739,166 @@ test('skill names fit on a single line below each heading', async ({ page }) => 
         const items = [...list.children].map((item) => item.getBoundingClientRect());
         return (
           line.top > heading.bottom &&
-          items.every((item) => Math.abs(item.top - items[0].top) < 1 && item.right <= line.right + 1)
+          items.every(
+            (item) => Math.abs(item.top - items[0].top) < 1 && item.right <= line.right + 1,
+          )
         );
       }),
     );
     expect(fits, `skill list at ${width}px`).toBe(true);
   }
+});
+
+test('the home page defaults to the professional portfolio and links to the village both ways', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Harry Ju' })).toBeVisible();
+  await expect(page.locator('canvas, #village')).toHaveCount(0);
+  const order = ['about', 'experience', 'skills', 'projects', 'articles', 'contact'];
+  expect(
+    await page.locator('main > section').evaluateAll((nodes) => nodes.map((n) => n.id)),
+  ).toEqual(order);
+  expect(
+    await page
+      .locator('.site-header nav a')
+      .evaluateAll((links) => links.map((a) => a.getAttribute('href'))),
+  ).toEqual(order.map((id) => '#' + id));
+  await expect(page.getByRole('link', { name: '下載履歷' })).toHaveAttribute(
+    'download',
+    'Harry_Ju_Resume.pdf',
+  );
+  await expect(page.getByRole('heading', { name: '朱達道 Harry Ju' })).toBeVisible();
+  await expect(page.locator('.module .shell')).toHaveCSS('animation-duration', '4.8s');
+  await page.getByRole('button', { name: '暫停模型動畫' }).click();
+  await expect(page.locator('.module .shell')).toHaveCSS('animation-play-state', 'paused');
+  await page.getByRole('button', { name: '播放模型動畫' }).click();
+  await expect(page.locator('.module .shell')).toHaveCSS('animation-play-state', 'running');
+  await page.getByRole('link', { name: '切換至 RPG 模式' }).click();
+  await expect(page).toHaveURL(/\/rpg$/);
+  await expect(page.getByRole('navigation', { name: '探索楓葉鎮' })).toBeVisible();
+  await expect(page.locator('#status')).toBeHidden();
+  await page.getByRole('link', { name: '返回正式版' }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.locator('#projects')).toBeVisible();
+});
+
+test('professional projects and the article reader work on narrow screens', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('/');
+  await page.getByRole('button', { name: '展開導覽' }).click();
+  await page.getByRole('link', { name: '專案作品' }).click();
+  await page.getByRole('button', { name: '個人專案' }).click();
+  await page.getByRole('button', { name: /Rostarly/ }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('button', { name: /觀看排班示範/ }).click();
+  await expect(dialog.locator('img')).toHaveJSProperty('naturalWidth', 1200);
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await page.getByRole('button', { name: /MQTT Broker Mesh/ }).click();
+  await dialog.getByRole('link', { name: '閱讀相關文章' }).click();
+  await expect(page.locator('.essay h1')).toContainText('ESP32');
+  await page.getByRole('link', { name: '回文章目錄' }).click();
+  await page.getByRole('link', { name: '技術文章', exact: true }).click();
+  await expect(page.locator('#reader h1')).toHaveText('技術文章');
+  await page.getByRole('searchbox').fill('Docker');
+  await page.getByRole('link', { name: /閱讀全文.*Windows/ }).click();
+  await expect(page.locator('.essay pre').first()).toContainText('WORKDIR /app');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375);
+  await page.goBack();
+  await expect(page.getByRole('searchbox')).toHaveValue('Docker');
+  await page.getByRole('button', { name: '展開導覽' }).click();
+  await page.getByRole('link', { name: '關於我' }).click();
+  await expect(page.locator('.intro')).toBeInViewport();
+});
+
+test('the town is click-only without a player or movement keys', async ({ page }) => {
+  await page.addInitScript(() =>
+    Object.defineProperty(window, 'WebGL2RenderingContext', { value: undefined }),
+  );
+  await page.goto('/rpg');
+  await expect(page.locator('.street canvas, .walker, .fighter')).toHaveCount(0);
+  for (const key of ['ArrowLeft', 'ArrowRight', 'a', 'd', 'f']) await page.keyboard.press(key);
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.locator('.street')).not.toHaveText(/任務|印記|委託/);
+  await page.getByRole('button', { name: /傳送門/ }).click();
+  await expect(page).toHaveURL(/#projects\/personal$/);
+  await expect(page.getByRole('link', { name: 'GitHub' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.landmark')).toHaveCount(5);
+});
+
+test('the same document title and all five entry points are available in either orientation', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const title = await page.title();
+  await page.goto('/rpg');
+  await expect(page).toHaveTitle(title);
+  for (const [width, height] of [
+    [320, 568],
+    [568, 320],
+    [390, 844],
+    [820, 1180],
+    [1280, 720],
+    [1920, 960],
+  ]) {
+    await page.setViewportSize({ width, height });
+    const positions = await page.locator('.street .sign').evaluateAll((signs) =>
+      signs.map((sign) => {
+        const bounds = sign.getBoundingClientRect();
+        const x = bounds.x + bounds.width / 2;
+        const y = bounds.y + bounds.height / 2;
+        return {
+          x,
+          clickable: sign.closest('button') === document.elementFromPoint(x, y)?.closest('button'),
+        };
+      }),
+    );
+    expect(positions.every((p) => p.clickable)).toBe(true);
+    expect(Math.abs(positions[2].x - width / 2)).toBeLessThan(1);
+  }
+  await page.locator('.pack').click();
+  await expect(page.locator('.street')).toBeVisible();
+  await expect(page.locator('.street')).toHaveAttribute('inert', '');
+  await expect(page.locator('.veil')).toHaveCSS('backdrop-filter', /blur/);
+});
+
+test('portfolio scroll, skills and contact work with reduced motion', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await expect(page.locator('.module-action')).toBeHidden();
+  await expect(page.locator('.module .shell')).toHaveCSS('animation-name', 'none');
+  for (const width of [320, 375, 390, 720, 768, 900, 1024, 1250, 1920]) {
+    await page.setViewportSize({ width, height: 800 });
+    const bad = await page.evaluate(() =>
+      [
+        ...document.querySelectorAll(
+          '.site-header a,.site-header button, .site .location, .intro h1, .case, .discipline button, .timeline article, .site .latest-tools, .project-tabs, #contact',
+        ),
+      ]
+        .filter((node) => {
+          const el = node as HTMLElement;
+          const box = el.getBoundingClientRect();
+          return (
+            box.left < -1 ||
+            box.right > innerWidth + 1 ||
+            (el.scrollWidth > el.clientWidth + 2 && el.clientWidth > 0)
+          );
+        })
+        .map((el) => el.className),
+    );
+    expect(bad, 'text and controls at ' + width + 'px').toEqual([]);
+  }
+  await page.getByRole('link', { name: '技術專長' }).click();
+  const skill = page.getByRole('button', { name: '工業通訊協定', exact: true });
+  await skill.click();
+  await expect(skill).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator('.skill-visual')).toContainText('SNMP');
+  await expect(page.locator('.discipline[data-selected=true]')).toContainText('執行緒');
+  await page.getByRole('link', { name: '聯絡我' }).click();
+  await page.getByRole('button', { name: '複製電子郵件' }).click();
+  await expect(page.locator('#contact [role=status]')).toHaveText('已複製');
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('harryju3@gmail.com');
 });

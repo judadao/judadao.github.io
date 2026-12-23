@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="100" viewBox="0 0 240 100" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="paper" x2="0.08" y2="1">
+      <stop stop-color="#d0964c"/><stop stop-color="#ffdf95" offset=".2"/><stop stop-color="#ffe9b3" offset=".5"/><stop stop-color="#edbe78" offset="1"/>
+    </linearGradient>
+    <radialGradient id="edge" r=".69">
+      <stop stop-color="#fff6c9"/><stop stop-color="#f7d896" offset=".56"/><stop stop-color="#be813f" offset="1"/>
+    </radialGradient>
+    <filter id="rough"><feTurbulence type="fractalNoise" baseFrequency=".14" numOctaves="3" result="f"/><feDisplacementMap in="SourceGraphic" in2="f" scale="3"/></filter>
+    <filter id="grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence baseFrequency=".41" numOctaves="3" type="fractalNoise"/>
+      <feColorMatrix values="0 0 0 0 .38  0 0 0 0 .17  0 0 0 0 .06  .42 0 0 0 -.04"/>
+    </filter>
+  </defs>
+  <g stroke-linejoin="round" filter="url(#rough)">
+    <path fill="#522513" stroke="#361a12" stroke-width="2" d="M3 5L236 3 238 93 232 98 7 98 2 94Z"/>
+    <path fill="url(#edge)" stroke="#c68744" d="M5 4H235V94H5Z"/>
+    <path fill="url(#paper)" stroke="#a36d34" d="M6 91L104 36Q120 27 136 36L234 91V94H6Z"/>
+    <path fill="#925720" opacity=".28" d="M5 6H235V16L132 61Q120 67 108 61L5 16Z"/>
+    <path fill="url(#edge)" stroke="#965420" d="M4 5L235 4V11L128 55Q120 57 112 55L4 11Z"/>
+    <path fill="none" stroke="#ffebad" stroke-width="2" d="M7 9L110 51Q120 55 130 51L232 9"/>
+    <path fill="none" stroke="#80451a" stroke-width="1.25" stroke-dasharray="3 3" opacity=".66" d="M9 9H231V89H9Z"/>
+  </g>
+  <path filter="url(#grain)" d="M5 5H235V93H5Z"/>
+</svg>

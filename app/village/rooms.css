@@ -24,30 +24,9 @@
 .room.portfolio {
   --section-gap: clamp(18px, 5vh - 10px, 44px);
   --item-gap: clamp(16px, 3.1vh, 34px);
-  --surface: #edf2ed;
-  --subtle: #f4f0e7;
-  --paper-shade: #bdd5ca;
-  --window-light: #f3c36852;
   --light-direction: to right;
-  --ink: #1b3034;
-  --copy: #37494c;
-  --muted: #505f62;
-  --rule: #6a553c36;
-  --outline: #81725785;
-  --primary: #236765;
-  --primary-dark: #164749;
-  --primary-light: #286b601a;
-  scrollbar-color: #526c6675 var(--surface);
-}
-.portfolio.armory {
-  --surface: #eef1f3;
-  --paper-shade: #bfcedd;
-  --window-light: #f4ac624f;
-  --ink: #222e3b;
-  --copy: #3c4956;
-  --primary: #496079;
-  --primary-dark: #2c3c4e;
-  --primary-light: #4960791a;
+  --paper-shade: #f3d7a9;
+  --window-light: #f3c36852;
 }
 .room::backdrop {
   background: var(--surface);
@@ -79,9 +58,8 @@
   background:
     linear-gradient(var(--light-direction), #6034132b, transparent 26px),
     radial-gradient(ellipse 70% 60vh at left top, var(--window-light), transparent),
-    linear-gradient(#ffffff8c, #ffffff8c),
     url('/assets/parchment.svg'),
-    linear-gradient(108deg, #f4e6ca, #f3f0e6 40%, var(--paper-shade));
+    linear-gradient(108deg, #f4e6ca, #faebc8 40%, var(--paper-shade));
 }
 /* Let the window lattice fade out before the main body of the page. */
 .portfolio .interior::after {
@@ -111,7 +89,7 @@
   width: calc(100% + min(14vw, 265px));
 }
 .portfolio .room-view .stage {
-  filter: saturate(0.72) brightness(0.91);
+  filter: saturate(1.06);
 }
 .room-view::after {
   content: '';
@@ -232,15 +210,6 @@
     padding-block: calc((var(--heading-height) - 44px) / 2) 42px;
     background: linear-gradient(#18171ad9, #181619b8 58%, transparent);
     text-shadow: 0 1px 2px #120e0d99;
-  }
-  .room-nav > * + *::before {
-    content: '';
-    position: absolute;
-    left: calc(-0.5 * var(--nav-gap, 8px));
-    height: 1.2em;
-    width: 1px;
-    background: currentColor;
-    opacity: 0.32;
   }
 }
 @media (min-width: 901px) and (max-width: 1060px) and (aspect-ratio > 1/1) {
@@ -378,22 +347,7 @@
 }
 .categories {
   display: flex;
-  gap: 1.3em;
-}
-#village .portfolio .categories button {
-  color: var(--muted);
-  border-radius: 0;
-  border-bottom: 2px solid transparent;
-  margin-bottom: -1px;
-  padding-inline: 0;
-}
-#village .portfolio .categories button:hover,
-#village .portfolio .categories button[aria-pressed='true'] {
-  color: var(--primary);
-  border-bottom-color: var(--outline);
-}
-#village .portfolio .categories button[aria-pressed='true'] {
-  border-bottom-color: currentColor;
+  gap: .5em;
 }
 .employer {
   display: flex;
@@ -424,7 +378,7 @@
   margin: 0.72em 0 1.1em;
   padding: 0.68em 0.95em;
   border-left: 3px solid var(--primary);
-  background: linear-gradient(100deg, #c5e2d9ae, #3c907a1c);
+  background: linear-gradient(100deg, #e4ac584f, #d8994412);
   color: var(--ink);
   font-size: 1.04em;
   line-height: 1.64;
@@ -1047,7 +1001,14 @@
   align-items: center;
 }
 .room-view:has(.stage[hidden]) {
-  display: none;
+  position: relative;
+  height: auto;
+  background: var(--wood);
+}
+.room-view:has(.stage[hidden]) .room-caption {
+  position: relative;
+  justify-content: center;
+  padding: 12px;
 }
 
 .interior:has(.stage[hidden]) .journal {

@@ -68,7 +68,7 @@ function SectionTitle({ children }: Readonly<{ children: React.ReactNode }>) {
 
 export default function ResumePage() {
   return (
-    <main className="resume-page">
+    <main lang="en" className="resume-page">
       <style>{`
         .resume-page {
           --primary: #0f6f78;

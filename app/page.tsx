@@ -1,7 +1,7 @@
-import Village from './village/Village';
-import './village/village.css';
-import './village/rooms.css';
+import Portfolio from './site/Portfolio';
+import './site/site.css';
+import './site/reading.css';
 
 export default function Home() {
-  return <Village />;
+  return <Portfolio />;
 }

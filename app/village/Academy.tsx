@@ -21,7 +21,11 @@ function ArticleFigures({ slug }: { slug: string }) {
       {items.length > 1 && (
         <div role="group" aria-label="切換圖片">
           {items.map(({ label }, index) => (
-            <button key={label} aria-pressed={selected === index} onClick={() => setSelected(index)}>
+            <button
+              key={label}
+              aria-pressed={selected === index}
+              onClick={() => setSelected(index)}
+            >
               {label}
             </button>
           ))}
@@ -52,9 +56,16 @@ function EditorLink({ article, collection }: { article?: Article; collection: Co
     setLocal(['127.0.0.1', 'localhost', '[::1]'].includes(location.hostname));
   }, []);
   if (!local || process.env.NODE_ENV !== 'development') return null;
-  const params = new URLSearchParams(article ? { slug: article.slug } : { collection: collection.id });
+  const params = new URLSearchParams(
+    article ? { slug: article.slug } : { collection: collection.id },
+  );
   return (
-    <a className="editor-link" target="_blank" rel="noopener" href={'http://127.0.0.1:3001/?' + params}>
+    <a
+      className="editor-link"
+      target="_blank"
+      rel="noopener"
+      href={'http://127.0.0.1:3001/?' + params}
+    >
       {article ? <Pencil /> : <Plus />}
       {article ? '編輯文章' : '新增文章'}
     </a>
@@ -146,7 +157,17 @@ export function LatestArticles() {
   );
 }
 
-export function Academy({ article, collection }: { article?: Article; collection: Collection }) {
+export function Academy({
+  article,
+  collection,
+  inVillage = false,
+}: {
+  article?: Article;
+  collection: Collection;
+  inVillage?: boolean;
+}) {
+  const Title = inVillage ? 'h3' : 'h1';
+  const Subtitle = inVillage ? 'h4' : 'h2';
   const [filter, setFilter] = useState('全部');
   const [query, setQuery] = useState('');
   const [limit, setLimit] = useState(pageSize);
@@ -155,7 +176,8 @@ export function Academy({ article, collection }: { article?: Article; collection
     const keyword = normalize(query);
     const filters = ['全部', ...collection.categories];
     const matches = catalog.filter(
-      ({ article, searchText }) => article.collection === collection.id && searchText.includes(keyword),
+      ({ article, searchText }) =>
+        article.collection === collection.id && searchText.includes(keyword),
     );
     const resultsFor = (category: typeof filter) =>
       category === '全部'
@@ -261,11 +283,11 @@ export function Academy({ article, collection }: { article?: Article; collection
         )}
       </div>
       <ArticleInfo article={article} />
-      <h3>{article.title}</h3>
+      <Title>{article.title}</Title>
       {article.slug === 'rostarly-scheduling' && <SchedulingDemo expanded />}
       {article.sections.map(({ heading, paragraphs }, i) => (
         <section key={i}>
-          {heading && <h4>{heading}</h4>}
+          {heading && <Subtitle>{heading}</Subtitle>}
           {paragraphs.map((text, j) =>
             text.startsWith('```\n') && text.endsWith('\n```') ? (
               <pre key={j}>
@@ -291,8 +313,8 @@ export function Academy({ article, collection }: { article?: Article; collection
         <a className="reading-link" href={collectionPath(collection.id)}>
           <ArrowLeft /> 回文章目錄
         </a>
-        <a className="reading-link" href="#projects">
-          查看公司專案 <ArrowRight />
+        <a className="reading-link" href={inVillage ? '#projects' : '#projects/company'}>
+          {inVillage ? '前往冒險公會' : '查看公司專案'} <ArrowRight />
         </a>
       </footer>
     </article>
