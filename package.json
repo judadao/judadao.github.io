@@ -26,6 +26,7 @@
     "@mui/material": "^9.1.2",
     "@mui/material-nextjs": "^9.1.1",
     "border-beam": "^1.4.1",
+    "hls.js": "^1.7.5",
     "lucide-react": "^1.94.0",
     "motion": "^15.0.3",
     "next": "latest",

@@ -199,6 +199,9 @@ test('project links open the expected external targets', async ({ page }) => {
   await expect(mqtt).toContainText(/Zephyr RTOS.*動態分配連線與主題訂閱.*自動切換到可用節點/);
   const game = projects.getByRole('article').filter({ hasText: '個人遊戲開發' });
   await expect(game.getByRole('term')).toHaveText(['需求拆解', '流程設計', '工具整合', '整合驗收']);
+  await expect(game.locator('p a')).toHaveText('遊戲開發筆記');
+  await expect(game.getByRole('combobox', { name: '預告畫質' })).toHaveValue('auto');
+  await expect(game.locator('video')).toHaveJSProperty('currentSrc', '');
   await expect(game).toContainText(
     /遊戲設計.*整合驗收.*玩法.*系統.*美術.*Godot.*自動測試.*畫面擷取/,
   );
@@ -795,6 +798,63 @@ test('moving the pointer across the module keeps the assembly centred', async ({
     expect(await model.boundingBox()).toEqual(bounds);
     await expect(model.locator('.shell')).toHaveCSS('animation-play-state', 'running');
   }
+});
+
+test('professional projects default to company work and link directly to either category', async ({
+  page,
+}) => {
+  await page.goto('/#projects');
+  const tabs = page.getByRole('group', { name: '專案分類' }).getByRole('button');
+  const titles = page.locator('#projects .case-title');
+  const companyTitles = ['工業通訊協定模組', '韌體維護與問題排查', 'Moxa RD Festival'];
+  await expect(tabs).toHaveText(['公司專案', '個人專案']);
+  await expect(tabs.first()).toHaveAttribute('aria-pressed', 'true');
+  await expect(titles).toHaveText(companyTitles);
+
+  await tabs.last().click();
+  await expect(page).toHaveURL(/#projects\/personal$/);
+  await page.reload();
+  await expect(tabs.last()).toHaveAttribute('aria-pressed', 'true');
+  await expect(titles).toHaveText(['MQTT Broker Mesh', 'Rostarly 自動排班系統', 'AI 協作遊戲開發']);
+
+  await tabs.first().click();
+  await expect(page).toHaveURL(/#projects\/company$/);
+  await expect(titles).toHaveText(companyTitles);
+});
+
+test('the extended game trailer loads on demand and keeps its place across quality changes', async ({
+  page,
+}) => {
+  await page.goto('/#projects/personal');
+  await page.getByRole('button', { name: /AI 協作遊戲開發/ }).click();
+  const dialog = page.getByRole('dialog');
+  const video = dialog.locator('video');
+  const quality = dialog.getByRole('combobox', { name: '預告畫質' });
+  await expect(quality.locator('option')).toHaveText(['自動', '1080p', '720p']);
+  await expect(quality).toHaveValue('auto');
+  await quality.selectOption('1080');
+  await expect(video).toHaveJSProperty('currentSrc', '');
+  await dialog.getByRole('button', { name: /播放預告/ }).click();
+  await expect(video).toHaveJSProperty('videoHeight', 1080);
+  await expect(video).toHaveJSProperty('paused', false);
+  const duration = await video.evaluate((el) => {
+    el.pause();
+    el.currentTime = 12;
+    return el.duration;
+  });
+  expect(duration).toBeCloseTo(89.633, 2);
+  await quality.selectOption('720');
+  await expect(video).toHaveJSProperty('paused', true);
+  await video.evaluate((el) => el.play());
+  await expect(video).toHaveJSProperty('videoHeight', 720);
+  expect(await video.evaluate((el) => el.currentTime)).toBeGreaterThanOrEqual(12);
+  await quality.selectOption('auto');
+  await expect(video).toHaveJSProperty('paused', false);
+  await expect(dialog.getByRole('link')).toHaveCount(1);
+  await dialog.locator('p a').click();
+  await expect(page).toHaveURL(/#articles\/godot-ai$/);
+  await expect(page.locator('.essay h1')).toHaveText(gameArticle.title);
+  await expect(video).toHaveCount(0);
 });
 
 test('professional projects and the article reader work on narrow screens', async ({ page }) => {

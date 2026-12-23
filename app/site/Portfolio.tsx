@@ -2,7 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowUp, ArrowUpRight, FileText, Gamepad2, Menu, Plus, X } from 'lucide-react';
-import { MotionConfig, useReducedMotion } from 'motion/react';
+import { inView, MotionConfig, useReducedMotion } from 'motion/react';
 import { BorderBeam } from 'border-beam';
 import { history, skillGroups } from '../profile';
 import { Academy, LatestArticles } from '../village/Academy';
@@ -245,6 +245,20 @@ export default function Portfolio() {
     article ? article.collection === c.id : hash === collectionPath(c.id),
   );
   const reading = !!collection;
+
+  // Replay only after scrolling back above an item, never on the way up.
+  useEffect(() => {
+    if (reading || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    return inView(
+      '.site-section :is(.chapter, .portrait, .timeline article, .skill-visual, .discipline, .project-tabs, .latest-tools, .latest li), .site .get-in-touch',
+      (element) => {
+        element.setAttribute('data-entered', '');
+        return ({ boundingClientRect }) => {
+          if (boundingClientRect.top > 0) element.removeAttribute('data-entered');
+        };
+      },
+    );
+  }, [reading]);
 
   useEffect(() => {
     function sync() {

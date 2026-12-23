@@ -21,9 +21,10 @@ import {
   type Project,
 } from '../profile';
 import SchedulingDemo from './SchedulingDemo';
+import GameShowcase from '../GameShowcase';
 import Scene from './Scene';
 import { Academy, LatestArticles } from './Academy';
-import { articles, collections, godotArticle } from './articles';
+import { articles, collections } from './articles';
 import { ExitVillage, stops, type Building } from './Adventure';
 
 const destinations = {
@@ -112,11 +113,7 @@ function PersonalProjects() {
         <SchedulingDemo />
       </ProjectEntry>
       <ProjectEntry project={game}>
-        {godotArticle && (
-          <a className="reading-link" href={'#articles/' + godotArticle.slug}>
-            閱讀遊戲開發筆記 <ArrowRight />
-          </a>
-        )}
+        <GameShowcase />
       </ProjectEntry>
     </div>
   );

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, ExternalLink, X } from 'lucide-react';
 import { company, game, mqtt, mqttLinks, rostarly, type Project } from '../profile';
+import GameShowcase from '../GameShowcase';
 import SchedulingDemo from '../village/SchedulingDemo';
 import { articles } from '../village/articles';
 import { CardSpotlight, DirectionAwareTabs, Chapter } from './interactions';
@@ -54,12 +55,10 @@ const personal: Case[] = [
     name: 'AI 協作遊戲開發',
     cover: 'site/ember',
     tags: 'Godot  /  Blender  /  AI',
-    article: 'godot-ai',
   },
 ];
 
 const categories = [
-  { label: '精選', hash: '#projects', cases: [personal[0], personal[1], work[0]] },
   { label: '公司專案', hash: '#projects/company', cases: work },
   { label: '個人專案', hash: '#projects/personal', cases: personal },
 ];
@@ -100,23 +99,27 @@ function ProjectDetails({ item, onClose }: { item: Case; onClose: () => void }) 
           ))}
         </dl>
         {project === rostarly && <SchedulingDemo />}
-        <div className="case-links">
-          {project === mqtt && (
-            <>
-              <a target="_blank" rel="noopener" href={mqttLinks.github}>
-                GitHub <ExternalLink />
+        {project === game ? (
+          <GameShowcase onRead={onClose} />
+        ) : (
+          <div className="case-links">
+            {project === mqtt && (
+              <>
+                <a target="_blank" rel="noopener" href={mqttLinks.github}>
+                  GitHub <ExternalLink />
+                </a>
+                <a target="_blank" rel="noopener" href={mqttLinks.linkedin}>
+                  LinkedIn <ExternalLink />
+                </a>
+              </>
+            )}
+            {article && articles.some(({ slug }) => slug === article) && (
+              <a href={'#articles/' + article} onClick={onClose}>
+                閱讀相關文章 <ArrowUpRight />
               </a>
-              <a target="_blank" rel="noopener" href={mqttLinks.linkedin}>
-                LinkedIn <ExternalLink />
-              </a>
-            </>
-          )}
-          {article && articles.some(({ slug }) => slug === article) && (
-            <a href={'#articles/' + article} onClick={onClose}>
-              閱讀相關文章 <ArrowUpRight />
-            </a>
-          )}
-        </div>
+            )}
+          </div>
+        )}
       </article>
     </dialog>
   );
@@ -137,7 +140,7 @@ export default function Projects({
 
   return (
     <section id="projects" className="site-section projects-section">
-      <Chapter number="03" en="Selected work">
+      <Chapter number="03" en="Projects">
         專案作品
       </Chapter>
       <DirectionAwareTabs

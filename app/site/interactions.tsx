@@ -173,7 +173,7 @@ export function Chapter({
       <small lang="en">
         <span aria-hidden="true">{number}</span> {en}
       </small>
-      {children}
+      <span className="chapter-title">{children}</span>
     </h2>
   );
 }

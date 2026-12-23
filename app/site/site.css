@@ -434,6 +434,14 @@ html:has(.case-dialog[open]) { overflow: hidden; }
 .case-dialog article { padding: clamp(22px, 4vw, 46px); }
 .case-tools, .case-links, .case-links a { display: flex; align-items: center; }
 .case-tools { justify-content: space-between; gap: 6px; }
+.case-dialog:has(.trailer) .case-tools {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: white;
+  padding: 10px 0;
+  margin-block: -10px;
+}
 .site .case-tools button, .site .get-in-touch button {
   width: 42px; height: 42px;
   display: grid;
@@ -689,6 +697,54 @@ html:has(.case-dialog[open]) { overflow: hidden; }
 #articles { border-top: 1px solid var(--line); }
 #contact { border-top: 1px solid var(--line); }
 
+@media (prefers-reduced-motion: no-preference) {
+  .site { --enter: cubic-bezier(.2,.78,.2,1); }
+  .site .chapter[data-entered] small,
+  .site [data-entered]:is(.portrait, .project-tabs, .latest-tools),
+  .site .latest li[data-entered],
+  .get-in-touch[data-entered] > * {
+    animation: rise-in .6s var(--enter) var(--delay, 0s) backwards;
+  }
+  .chapter[data-entered] small span::after {
+    transform-origin: left;
+    animation: draw-line .48s var(--enter) .08s backwards;
+  }
+  .chapter[data-entered] .chapter-title {
+    animation: uncover .64s var(--enter) .07s backwards;
+  }
+  .site :is(.portrait, .project-tabs), .get-in-touch > div { --delay: .1s; }
+  :is(.timeline, .disciplines) > :nth-child(2) { --step: .04s; }
+  :is(.timeline, .disciplines) > :nth-child(3) { --step: .08s; }
+  :is(.timeline, .disciplines) > :nth-child(n+4) { --step: .12s; }
+  .timeline article[data-entered]::before,
+  .portrait[data-entered] img { animation: expand-in .56s var(--enter) var(--step, 0s) backwards; }
+  .timeline article[data-entered] > div,
+  .discipline[data-entered] h3 { animation: rise-in .56s var(--enter) var(--step, 0s) backwards; }
+  .timeline article[data-entered] :is(small, p),
+  .discipline[data-entered] :is(.skill-stack, .skill-copy p) {
+    animation: rise-in .55s var(--enter) calc(var(--step, 0s) + .1s) backwards;
+  }
+  .skill-visual[data-entered] { animation: expand-in .8s var(--enter) backwards; }
+  .skill-visual[data-entered] .instrument-labels path {
+    stroke-dasharray: 170;
+    animation: trace-in .55s var(--enter) .14s backwards;
+  }
+  .skill-visual[data-entered] .instrument-labels text { animation: rise-in .4s var(--enter) .3s backwards; }
+  .site .latest li:nth-child(2) { --delay: .05s; }
+  .site .latest li:nth-child(3) { --delay: .1s; }
+  @media (min-width: 721px) {
+    .site .latest section:nth-child(2) [data-entered] { animation-delay: calc(var(--delay, 0s) + .075s); }
+  }
+  @keyframes draw-line { from { scale: 0 1; } }
+  @keyframes trace-in { from { stroke-dashoffset: 170; } }
+  @keyframes rise-in { from { opacity: 0; translate: 0 18px; } }
+  @keyframes expand-in { from { opacity: 0; scale: .82; } }
+  @keyframes uncover {
+    from { clip-path: inset(0 0 100%); translate: 0 .55em; }
+    to { clip-path: inset(-4px); translate: 0 0; }
+  }
+}
+
 @supports (animation-timeline: scroll()) {
   .scroll-progress {
     height: 2px;
@@ -706,24 +762,21 @@ html:has(.case-dialog[open]) { overflow: hidden; }
     animation-range: entry 22% cover 76%;
   }
   @keyframes track { from { scale: 1 0; } to { scale: 1 1; } }
-  .timeline article, .site .chapter, .site .discipline, .site .latest li, .case-meta {
-    animation: appear linear both;
-    animation-timeline: view();
-    animation-range: entry 0% cover 19%;
-  }
-  @keyframes appear { from { opacity: .42; translate: 0 24px; } to { opacity: 1; translate: 0 0; } }
   .intro .module {
     animation: module-scroll linear both;
     animation-timeline: view();
     animation-range: exit 0% exit 100%;
   }
   @keyframes module-scroll { to { translate: 0 12%; scale: .89; } }
-  .case .card-spotlight {
-    animation: cover-reveal linear both;
+  .case .card-spotlight, .case .card-spotlight img, .case .case-meta {
+    animation: cover-reveal var(--enter) both;
     animation-timeline: view();
-    animation-range: entry 0% cover 34%;
+    animation-range: entry 0% cover 35%;
   }
-  @keyframes cover-reveal { from { clip-path: inset(6% 6% round 18px); } to { clip-path: inset(0 round 14px); } }
+  .case .card-spotlight img { animation-name: settle-image; }
+  .case .case-meta { animation-name: rise-in; animation-range-end: cover 22%; }
+  @keyframes cover-reveal { from { clip-path: inset(0 5% 30% round 22px); } to { clip-path: inset(0 round 14px); } }
+  @keyframes settle-image { from { scale: 1.12; } to { scale: 1; } }
 }
 
 @media (max-width: 1160px) {
