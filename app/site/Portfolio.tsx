@@ -173,13 +173,8 @@ function Instrument({ index }: { index: number }) {
                   d={`M${200 + side * 36} ${135 + line * 24} L${x} ${y} h${side * 80}`}
                   stroke="currentColor"
                 />
-                <circle cx={x} cy={y} r="3.4" fill="#79edff" />
-                <text
-                  x={x + side * 6}
-                  y={y - 10}
-                  textAnchor={side === 1 ? 'start' : 'end'}
-                  fill="white"
-                >
+                <circle cx={x} cy={y} r="3.4" />
+                <text x={x + side * 6} y={y - 10} textAnchor={side === 1 ? 'start' : 'end'}>
                   {tool}
                 </text>
               </g>

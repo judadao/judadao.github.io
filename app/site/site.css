@@ -644,20 +644,22 @@ html:has(.case-dialog[open]) { overflow: hidden; }
 .position-title { display: inline-block; margin: 5px 0; color: #234ce1; font-weight: 530; }
 .timeline p { line-height: 1.85; color: var(--secondary); }
 
-.skill-showcase { isolation: isolate; color: white; }
+.skill-showcase {
+  isolation: isolate;
+  --skill-accent: #3055a6;
+  --skill-rule: #cdd7e5;
+}
 .skill-showcase::before {
   content: '';
   position: absolute;
   inset: 0 calc(50% - 50vw);
-  background:
-    radial-gradient(circle at 24% 78%,#266dff 0,transparent 38%),
-    linear-gradient(122deg,#122cbe,#223bd9 47%,#1730b5);
+  background: linear-gradient(115deg, #eef3f9, #f6f8fa 65%);
+  border-block: 1px solid #e4eaf1;
   z-index: -1;
 }
-.site .skill-showcase small { color: #a6eeff; }
 .skill-showcase .section-intro { overflow: clip; }
-.discipline { border-top: 1px solid #b6caff57; padding-bottom: 21px; }
-.discipline:last-child { border-bottom: 1px solid #b6caff57; }
+.discipline { border-top: 1px solid var(--skill-rule); padding-bottom: 21px; }
+.discipline:last-child { border-bottom: 1px solid var(--skill-rule); }
 .discipline h3 { font-size: clamp(19px,1.6vw,25px); font-weight: 570; }
 .site .discipline button {
   display: flex;
@@ -666,29 +668,34 @@ html:has(.case-dialog[open]) { overflow: hidden; }
   gap: 16px;
   padding: 22px .35em 10px 0;
 }
-.discipline button svg:first-child { color: #99eaff; stroke-width: 1.5; }
+.discipline button svg:first-child { stroke-width: 1.5; }
 .discipline button svg:last-child { margin-left: auto; transition: transform .36s; }
+.discipline button svg { color: var(--quiet); }
+.discipline button:is([aria-expanded=true], :hover, :focus-visible) { color: var(--skill-accent); }
+.discipline button:is([aria-expanded=true], :hover, :focus-visible) svg { color: inherit; }
 .discipline[data-selected=true] button svg:last-child { transform: rotate(45deg); }
-.discipline button:is(:hover,:focus-visible) { color: #a6eeff; outline-color: #b9eeff; }
 .skill-stack, .skill-copy { padding-left: calc(clamp(19px, 1.6vw, 25px) * 1.25 + 16px); }
-.skill-stack { display: flex; align-items: baseline; flex-wrap: wrap; gap: 5px 12px; font: 450 13px/1.6 var(--mono); color: #e0ebff; }
+.skill-stack { display: flex; align-items: baseline; flex-wrap: wrap; gap: 5px 12px; font: 450 13px/1.6 var(--mono); color: var(--secondary); }
 .skill-stack span { display: inline-flex; gap: 12px; align-items: center; }
-.skill-stack span:not(:last-child)::after { content: ''; width: 3px; height: 3px; border-radius: 50%; background: #9bbbff; }
+.skill-stack span:not(:last-child)::after { content: ''; width: 3px; height: 3px; border-radius: 50%; background: #91a1b9; }
 .skill-copy { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .38s ease; }
 .skill-copy > div { overflow: hidden; }
 .discipline[data-selected=true] .skill-copy { grid-template-rows: 1fr; }
-.skill-copy p { max-width: 36em; padding: 14px 20px 2px 0; font-size: 16px; color: #eef4ff; line-height: 1.85; }
+.skill-copy p { max-width: 36em; padding: 14px 20px 2px 0; font-size: 16px; color: var(--secondary); line-height: 1.85; }
 .skill-visual {
   position: relative;
   margin-top: 34px;
   width: min(440px,100%);
-  color: #98deff9e;
-  background: radial-gradient(#94d7ff70 .8px, transparent .9px) center/15px 15px;
+  color: #7896be;
+  background:
+    radial-gradient(circle at center, #fff 0%, #ffffff80 22%, transparent 49%),
+    radial-gradient(#7999c349 .8px, transparent .9px) center/15px 15px;
   mask-image: linear-gradient(transparent,black 12%, black 90%, transparent);
 }
 .skill-visual > svg:first-child { width: 100%; display: block; overflow: visible; }
-.skill-visual .lucide { position: absolute; width: 14%; height: auto; left: 43%; top: 39%; color: white; stroke-width: 1.25; }
-.skill-visual text { font: 500 12px var(--mono); }
+.skill-visual .lucide { position: absolute; width: 14%; height: auto; left: 43%; top: 39%; color: var(--skill-accent); stroke-width: 1.25; }
+.instrument-labels circle { fill: var(--skill-accent); }
+.instrument-labels text { fill: var(--text); font: 500 12px var(--mono); }
 .ticker { transform-origin: center; animation: revolve 54s linear infinite; }
 .skill-visual .lucide, .instrument-labels { animation: entry .35s ease-out both; }
 @keyframes entry { from { opacity: .2; translate: 0 6px; } }
