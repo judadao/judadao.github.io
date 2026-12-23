@@ -1,0 +1,32 @@
+{
+  "site/chip-detail": {
+    "original": "/assets/site/chip-detail.webp",
+    "srcSet": "/assets/optimized/projects/chip-detail-448.avif 448w, /assets/optimized/projects/chip-detail-720.avif 720w, /assets/optimized/projects/chip-detail-960.avif 960w",
+    "preview": "data:image/webp;base64,UklGRlgBAABXRUJQVlA4WAoAAAAQAAAAGwAAEQAAQUxQSIkAAAABuYzof8BtbNuqcr67+8cdMoZeaIPiaMEhIrMCnNjdCQkjJiARXgkchc6TU1ZRYKDB2VJDXd/UxhUAAIEm0ZgCKVlpAYtOwiLA1d7aREfb0AJQeBqDKy4rI8ZmUPBI8Hq1tzTSNlCiiUrLSfCYVCIafL7amZuqCQUsOhmDAD9cnVWJOCT42QL/JgBWUDggqAAAANAFAJ0BKhwAEgA+3WCnTiiloyIwGAgBEBuJZACdMsvBgBWfXCk23B8Ucjh2BvGoPuySe70s+AAA/uwlUQF1b6OwaBKFjlkeNUq38sPzOSlFUJJuhgF1c4EAqfFGuYksdjm5PaNZJBg326WrRzdgbcS/cvZ3IY9kQTQB4OHIKSIpxx+JM3dxOyccY8KartxC1wl4bZ81r1DeWYhm3FsfwizKRYl3zxgAAA=="
+  },
+  "site/port-detail": {
+    "original": "/assets/site/port-detail.webp",
+    "srcSet": "/assets/optimized/projects/port-detail-448.avif 448w, /assets/optimized/projects/port-detail-720.avif 720w, /assets/optimized/projects/port-detail-960.avif 960w",
+    "preview": "data:image/webp;base64,UklGRpQAAABXRUJQVlA4IIgAAABQBQCdASocABIAPt1eqU6opKOiMBgIARAbiUAVHoHSV+usZAnWwq3Yxa6dOZSxfyJTHAAA/qMdOUGpn3SS7VmJ7YdZdDKKc/TwJn8CdrPPtJxBp4nC/gutdcLIRf6wWEfYUpll+/dkCa5KYYPUhQmAV0VvI6ievHS7kGmvK1SgefWiIGtjAAAA"
+  },
+  "articles/rd-festival": {
+    "original": "/assets/articles/rd-festival.jpg",
+    "srcSet": "/assets/optimized/projects/rd-festival-448.avif 448w, /assets/optimized/projects/rd-festival-720.avif 720w",
+    "preview": "data:image/webp;base64,UklGRqYAAABXRUJQVlA4IJoAAACQBQCdASocABIAPt1gqEyopiQiMAgBEBuJZQCdMswC7zXzJ+0C/R0tJCZGoK+f3131zL0VSAD+tq+ir/BuMKw1tYPeflocbzllCVeo5AZduPvP1t581WwTgrYzOwE+9wO/PPLMPk+1BP/x/tEtd9RVETcjni0lDsoRy1lumwMyQcUipiVTNx7exsOIpVNo/aMsbUadm68CQAAA"
+  },
+  "site/network": {
+    "original": "/assets/site/network.webp",
+    "srcSet": "/assets/optimized/projects/network-448.avif 448w, /assets/optimized/projects/network-720.avif 720w, /assets/optimized/projects/network-960.avif 960w",
+    "preview": "data:image/webp;base64,UklGRmYAAABXRUJQVlA4IFoAAACQAwCdASocABIAPt1cqU0opSQiKA1REBuJZQAALl/lgsGjn7dAAP673ALGYg2JoOyX1xWDv/VZDpf+9aYqRxB5vWaqr31TbYX7a+7CrcZ0o+YWFF2guLIAAAA="
+  },
+  "site/rostarly": {
+    "original": "/assets/site/rostarly.webp",
+    "srcSet": "/assets/optimized/projects/rostarly-448.avif 448w, /assets/optimized/projects/rostarly-720.avif 720w, /assets/optimized/projects/rostarly-960.avif 960w",
+    "preview": "data:image/webp;base64,UklGRoIAAABXRUJQVlA4IHYAAADwBACdASocABIAPs1SoUynpKMiN/qoAPAZiUuwCqY52CeW7kipkyHxVtyK8ZcPJAAA/vCsQX76YqraoYz0zZwajZoL5lscpbjl6jYImDCLXDjEBHpY+sV9QFAdcRw9tSwYTUMhA4Fnh//klOKAybA7udMNyAAA"
+  },
+  "site/ember": {
+    "original": "/assets/site/ember.webp",
+    "srcSet": "/assets/optimized/projects/ember-448.avif 448w, /assets/optimized/projects/ember-720.avif 720w, /assets/optimized/projects/ember-960.avif 960w",
+    "preview": "data:image/webp;base64,UklGRpYAAABXRUJQVlA4IIoAAADwBACdASocABIAPt1irU6opaSiKAqpEBuJZACo9AvvrxXb7qHBqGg/ujowehJN0AAA/KkEnGtc9vp4VpbtHhQ9wfcBRw11G3Be+y7HsnRow6vG3krRovQXLRyTxH+yQdsqsJ/rLkw87bYAlOq02LwBMmJxBo1zf8o64sUQUqN/P0cnw1u/th5o4AA="
+  }
+}

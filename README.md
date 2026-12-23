@@ -29,6 +29,8 @@ Use the language switch on the [portfolio](http://127.0.0.1:3000/?lang=en) or in
 
 The [home page](http://127.0.0.1:3000/) opens the professional portfolio. Its sections and project categories use fragment URLs. The hardware illustration uses three transparent renders from a single orthographic camera and a 4.8-second assembly loop. The pause control also stops the circuit traces and dial. The reduced-motion layout keeps the illustration still.
 
+After changing a project cover, run `node scripts/generate-project-covers.mjs` to regenerate the responsive AVIF files and inline previews. Commit both `public/assets/optimized/projects/` and `app/site/covers.json` with the originals.
+
 The [RPG page](http://127.0.0.1:3000/rpg) is a separate static route. Choose a building or its envelope to open the article library, skills, personal work, company projects or résumé prompt. B opens the character sheet. Escape closes the active window. Both site modes preview the current language and offer both languages in the download dialog. The browser prepares the files when the dialog opens and only saves a file after a language is chosen.
 
 The town uses layers exported from the author's Ember Souls Godot project. The sky, trees, windmill and street are composed in CSS. All runtime files are local and the website does not require Godot. The indoor scenes load Three.js on demand. See [interface credits](public/THIRD_PARTY.md) for component references.

@@ -1,10 +1,11 @@
 'use client';
 
 import { useLanguage } from '../language';
-import { useEffect, useId, useState, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import {
   AnimatePresence,
   motion,
+  useInView,
   useMotionTemplate,
   useMotionValue,
   useReducedMotion,
@@ -88,15 +89,23 @@ export function AnimatedNav({
 export function CardSpotlight({
   children,
   cover,
+  preview,
   fromRight,
   order,
 }: {
   children: ReactNode;
   cover: string;
+  preview: string;
   fromRight: boolean;
   order: number;
 }) {
   const reduced = useReducedMotion();
+  const card = useRef<HTMLSpanElement>(null);
+  // Start the lead cover earlier, then load each smaller card as it approaches.
+  const near = useInView(card, {
+    once: true,
+    margin: order === 0 ? '1200px 0px' : '750px 0px',
+  });
   const transition = {
     duration: reduced ? 0 : 0.56,
     delay: reduced ? 0 : order * 0.065,
@@ -107,6 +116,7 @@ export function CardSpotlight({
   const maskImage = useMotionTemplate`radial-gradient(220px circle at ${x}px ${y}px, white, transparent 85%)`;
   return (
     <span
+      ref={card}
       className="card-spotlight"
       aria-hidden="true"
       onPointerMove={(e) => {
@@ -125,7 +135,9 @@ export function CardSpotlight({
           exit={{ opacity: 0.45 }}
           transition={transition}
         >
-          <span className="case-art">{children}</span>
+          <span className="case-art" style={{ backgroundImage: `url(${preview})` }}>
+            {near && children}
+          </span>
         </motion.span>
       </AnimatePresence>
       <motion.span className="shine" style={{ maskImage }} />

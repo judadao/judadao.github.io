@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ArrowUpRight, ExternalLink, X } from 'lucide-react';
-import { useInView } from 'motion/react';
+import covers from './covers.json';
 import { useLanguage } from '../language';
 import { useProfile, mqttLinks, type Project } from '../profile';
 import MqttResults from '../MqttResults';
@@ -15,7 +15,7 @@ import './project-motion.css';
 type Case = {
   project: Project;
   name: string;
-  cover: string;
+  cover: keyof typeof covers;
   tags: string;
   skills: [string, string];
   highlight: ReactNode;
@@ -217,16 +217,13 @@ export default function Projects({
   const { company, mqtt } = useProfile();
   const categories = useCategories();
   const [item, setItem] = useState<number>();
-  const section = useRef<HTMLElement>(null);
-  // Native lazy-loading distances vary by browser and network speed.
-  const loadCovers = useInView(section, { once: true, margin: '480px 0px' });
   const selected = Math.max(
     0,
     categories.findIndex((entry) => entry.hash === hash),
   );
 
   return (
-    <section ref={section} id="projects" className="site-section projects-section">
+    <section id="projects" className="site-section projects-section">
       <Chapter number="03" en="Projects">
         專案作品
       </Chapter>
@@ -243,17 +240,27 @@ export default function Projects({
             onClick={() => setItem(index)}
             aria-haspopup="dialog"
           >
-            <CardSpotlight cover={entry.cover} fromRight={selected === 1} order={index}>
-              {loadCovers && (
+            <CardSpotlight
+              cover={entry.cover}
+              preview={covers[entry.cover].preview}
+              fromRight={selected === 1}
+              order={index}
+            >
+              <picture>
+                <source
+                  type="image/avif"
+                  srcSet={covers[entry.cover].srcSet}
+                  sizes={`(max-width: 720px) min(88vw, 530px), (max-width: 1000px) 29vw, ${index === 0 ? 'min(45vw, 690px)' : 'min(32vw, 448px)'}`}
+                />
                 <img
-                  loading="lazy"
+                  fetchPriority={index === 0 ? 'high' : 'auto'}
                   decoding="async"
                   width="640"
                   height="400"
                   alt=""
-                  src={'/assets/' + entry.cover + (entry.project === company[2] ? '.jpg' : '.webp')}
+                  src={covers[entry.cover].original}
                 />
-              )}
+              </picture>
               {entry.project === company[0] && <ProjectSignal type="chip" />}
               {entry.project === mqtt && <ProjectSignal type="network" />}
             </CardSpotlight>

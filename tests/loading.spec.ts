@@ -68,9 +68,23 @@ test('the portfolio and town defer secondary images until needed', async ({ page
   await page.goto('/');
   await expect(page.locator('.silicon img').first()).toHaveJSProperty('complete', true);
   expect(images.has('/assets/optimized/io-640.webp')).toBe(true);
-  expect(images.has('/assets/site/chip-detail.webp')).toBe(false);
+  const covers = () => [...images].filter(url => url.startsWith('/assets/optimized/projects/')).sort();
+  expect(covers()).toEqual([]);
+  const lead = page.locator('.case .card-spotlight').first();
+  await lead.evaluate(el => window.scrollBy({
+    top: el.getBoundingClientRect().top - innerHeight - 950, behavior: 'instant',
+  }));
+  await expect.poll(covers).toEqual(['/assets/optimized/projects/chip-detail-720.avif']);
   await page.locator('.case').first().scrollIntoViewIfNeeded();
-  await expect.poll(() => images.has('/assets/site/chip-detail.webp')).toBe(true);
+  await expect.poll(covers).toEqual([
+    '/assets/optimized/projects/chip-detail-720.avif',
+    '/assets/optimized/projects/port-detail-448.avif',
+    '/assets/optimized/projects/rd-festival-448.avif',
+  ]);
+  await page.locator('.case img').evaluateAll(imgs => Promise.all(imgs.map(img => (img as HTMLImageElement).decode())));
+  expect(images.has('/assets/site/chip-detail.webp')).toBe(false);
+  expect(images.has('/assets/site/port-detail.webp')).toBe(false);
+  expect(images.has('/assets/articles/rd-festival.jpg')).toBe(false);
 
   await page.setViewportSize({ width: 1920, height: 1080 });
   await page.goto('/rpg');

@@ -476,7 +476,8 @@ button.site-button:hover svg { transform: translateY(2px); }
   inset: 0;
   pointer-events: none;
 }
-.case-art { transition: transform .7s cubic-bezier(.2,.7,.2,1); }
+.case-art { background: center / cover no-repeat; transition: transform .7s cubic-bezier(.2,.7,.2,1); }
+.case-art picture { display: block; width: 100%; height: 100%; }
 .case-art img, .project-signal { display: block; width: 100%; height: 100%; object-fit: cover; }
 .shine { background: #fff2; opacity: 0; transition: opacity .25s; }
 .case-arrow {
