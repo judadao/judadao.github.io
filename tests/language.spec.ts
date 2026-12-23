@@ -26,10 +26,19 @@ test('the hero offers PDF previews before downloads in both languages', async ({
       await expect(links.nth(index)).toHaveAttribute('target', '_blank');
       await expect(links.nth(index)).not.toHaveAttribute('download');
     }
+    // Headless Shell has no PDF viewer, so assert the actual new-tab navigation request.
+    const path = '/assets/' + (zh ? 'Chinese' : 'English') + '_CV.pdf';
     const pending = page.waitForEvent('popup');
+    const navigation = page.context().waitForEvent('request', request =>
+      request.isNavigationRequest() && new URL(request.url()).pathname === path,
+    );
     await links.nth(zh ? 0 : 1).click();
-    const preview = await pending;
-    await expect(preview).toHaveURL(new RegExp((zh ? 'Chinese' : 'English') + '_CV.pdf$'));
+    const [preview, request] = await Promise.all([pending, navigation]);
+    const pdf = await page.request.get(request.url());
+    expect(pdf.ok()).toBe(true);
+    expect(pdf.headers()['content-type']).toContain('application/pdf');
+    expect(pdf.headers()['content-disposition'] ?? '').not.toMatch(/attachment/i);
+    expect(await pdf.body()).toEqual(readFileSync('public' + path));
     await preview.close();
     await expect(dialog).toBeHidden();
     await actions.getByRole('button', { name: zh ? '下載履歷' : 'Download CV' }).click();

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ArrowUpRight, ExternalLink, X } from 'lucide-react';
+import { useInView } from 'motion/react';
 import { useLanguage } from '../language';
 import { useProfile, mqttLinks, type Project } from '../profile';
 import MqttResults from '../MqttResults';
@@ -216,13 +217,16 @@ export default function Projects({
   const { company, mqtt } = useProfile();
   const categories = useCategories();
   const [item, setItem] = useState<number>();
+  const section = useRef<HTMLElement>(null);
+  // Native lazy-loading distances vary by browser and network speed.
+  const loadCovers = useInView(section, { once: true, margin: '480px 0px' });
   const selected = Math.max(
     0,
     categories.findIndex((entry) => entry.hash === hash),
   );
 
   return (
-    <section id="projects" className="site-section projects-section">
+    <section ref={section} id="projects" className="site-section projects-section">
       <Chapter number="03" en="Projects">
         專案作品
       </Chapter>
@@ -240,14 +244,16 @@ export default function Projects({
             aria-haspopup="dialog"
           >
             <CardSpotlight cover={entry.cover} fromRight={selected === 1} order={index}>
-              <img
-                loading="lazy"
-                decoding="async"
-                width="640"
-                height="400"
-                alt=""
-                src={'/assets/' + entry.cover + (entry.project === company[2] ? '.jpg' : '.webp')}
-              />
+              {loadCovers && (
+                <img
+                  loading="lazy"
+                  decoding="async"
+                  width="640"
+                  height="400"
+                  alt=""
+                  src={'/assets/' + entry.cover + (entry.project === company[2] ? '.jpg' : '.webp')}
+                />
+              )}
               {entry.project === company[0] && <ProjectSignal type="chip" />}
               {entry.project === mqtt && <ProjectSignal type="network" />}
             </CardSpotlight>
