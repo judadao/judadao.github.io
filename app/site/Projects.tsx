@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ArrowUpRight, ExternalLink, X } from 'lucide-react';
 import { company, game, mqtt, mqttLinks, rostarly, type Project } from '../profile';
 import GameShowcase from '../GameShowcase';
@@ -13,6 +13,8 @@ type Case = {
   name: string;
   cover: string;
   tags: string;
+  skills: [string, string];
+  highlight: ReactNode;
   article?: string;
 };
 
@@ -22,18 +24,38 @@ const work: Case[] = [
     name: '工業通訊協定模組',
     cover: 'site/chip-detail',
     tags: 'Moxa  /  C++  /  RTOS',
+    skills: ['韌體架構設計', '效能調校'],
+    highlight: (
+      <>
+        負責多款產品的通訊模組，從規格設計到高負載測試。調整封包收發與資料處理的執行緒分工，
+        <strong>縮短高速傳輸時的等待時間</strong>。
+      </>
+    ),
   },
   {
     project: company[1],
     name: '韌體維護與問題排查',
     cover: 'site/port-detail',
     tags: 'Moxa  /  Embedded Linux',
+    skills: ['根因分析', '回歸測試'],
+    highlight: (
+      <>
+        <strong>找出並修復舊機種的韌體異常</strong>
+        。依客戶設定重現問題，比對執行流程，再做回歸測試。
+      </>
+    ),
   },
   {
     project: company[2],
     name: 'Moxa RD Festival',
     cover: 'articles/rd-festival',
     tags: 'Moxa  /  Event Planning',
+    skills: ['團隊領導', '專案管理'],
+    highlight: (
+      <>
+        <strong>擔任年度研發盛會總召</strong>，統籌預算與人力，協調各部門的成果展與技術演講。
+      </>
+    ),
     article: 'rd-festival',
   },
 ];
@@ -43,6 +65,13 @@ const personal: Case[] = [
     name: 'MQTT Broker Mesh',
     cover: 'site/network',
     tags: 'ESP32  /  Zephyr  /  MQTT',
+    skills: ['分散式系統', '容錯設計'],
+    highlight: (
+      <>
+        <strong>用 6 台 ESP32 實測故障切換</strong>。隨機關閉部分
+        Broker，驗證用戶端能自動連上其他節點並恢復傳訊。
+      </>
+    ),
     article: 'mqtt-broker-mesh',
   },
   {
@@ -50,6 +79,12 @@ const personal: Case[] = [
     name: 'Rostarly 自動排班系統',
     cover: 'site/rostarly',
     tags: 'SaaS  /  AI Agent  /  Cloud Run',
+    skills: ['需求分析', '排班演算法'],
+    highlight: (
+      <>
+        <strong>自動排出整月班表</strong>，兼顧治療師預休、工時和門診人力。主管也能用自然語言調班。
+      </>
+    ),
     article: 'rostarly-scheduling',
   },
   {
@@ -57,6 +92,13 @@ const personal: Case[] = [
     name: 'AI 協作遊戲開發',
     cover: 'site/ember',
     tags: 'Godot  /  Blender  /  AI',
+    skills: ['AI 工具整合', '自動化測試'],
+    highlight: (
+      <>
+        <strong>讓 AI 直接操作 Blender</strong>，並用 Godot 自動測試《Ember
+        Souls》的道具拾取與背包同步。
+      </>
+    ),
   },
 ];
 
@@ -169,14 +211,20 @@ export default function Projects({
               {entry.project === mqtt && <ProjectSignal type="network" />}
             </CardSpotlight>
             <span className="case-meta" key={entry.name}>
-              <small>{entry.tags}</small>
+              <span className="case-skills">
+                <entry.project.icon aria-hidden="true" />
+                {entry.skills.map((skill) => (
+                  <span key={skill}>{skill}</span>
+                ))}
+              </span>
               <span className="case-title">
                 {entry.name}
                 <span className="case-arrow" aria-hidden="true">
                   <ArrowUpRight />
                 </span>
               </span>
-              <span className="case-overview">{entry.project.overview}</span>
+              <span className="case-overview">{entry.highlight}</span>
+              <small>{entry.tags}</small>
             </span>
           </button>
         ))}
