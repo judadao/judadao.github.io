@@ -114,6 +114,13 @@ test('print resume route renders the PDF source layout', async ({ page }) => {
     await expect(sheets).toHaveCount(2);
     const experience = sheets.first();
     const projects = sheets.last();
+    const contacts = experience.locator('address');
+    await expect(contacts.locator('svg[aria-hidden="true"]')).toHaveCount(4);
+    const website = contacts.getByRole('link', {
+      name: route === '/resume' ? /Personal Website/ : /個人網站/,
+    });
+    await expect(website).toContainText('judadao.github.io');
+    await expect(website).toHaveAttribute('href', 'https://judadao.github.io/?lang=' + (route === '/resume' ? 'en' : 'zh'));
     await expect(experience.locator('section > h2')).toHaveText(
       route === '/resume'
         ? ['Technical skills', 'Education', 'Work experience']
@@ -140,6 +147,10 @@ test('print resume route renders the PDF source layout', async ({ page }) => {
     await expect(experience).toContainText('GitLab CI/CD');
     await expect(experience).toContainText(/開發單元測試.*AI|Develop unit tests.*AI/);
     await page.evaluate(() => document.fonts.ready);
+    const contactRows = await contacts.locator(':scope > *').evaluateAll(items =>
+      new Set(items.map(item => item.getBoundingClientRect().top)).size,
+    );
+    expect(contactRows).toBe(1);
     expect(await sheets.evaluateAll(pages => pages.every(p => p.scrollHeight <= 1123))).toBe(true);
   }
 });

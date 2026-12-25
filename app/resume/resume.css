@@ -34,13 +34,15 @@
 .cv :is(h1,h2,h3,p,ul,dl,dd) { margin: 0; }
 .cv header, .cv-row { display: flex; justify-content: space-between; align-items: baseline; }
 .cv header { align-items: center; border-bottom: 2pt solid var(--blue); padding-bottom: 4mm; }
-.cv header img { width: 29mm; height: 29mm; object-fit: cover; object-position: top; }
+.cv header img { flex: none; width: 29mm; height: 29mm; object-fit: cover; object-position: top; }
 .cv h1 { color: var(--navy); font-size: 28pt; line-height: 1.12; }
 .cv h1 span { font-size: 14pt; color: #576a85; font-weight: 400; margin-left: 2mm; }
 .cv .cv-role { font-size: 14pt; line-height: 1.25; color: var(--blue); margin-top: 1.5mm; font-weight: bold; }
-.cv address { display: flex; gap: 4mm; margin-top: 3mm; font-style: normal; font-size: 9.5pt; }
+.cv address { display: flex; flex-wrap: wrap; gap: 1mm 3mm; margin-top: 3mm; font-style: normal; font-size: 9.5pt; }
+.cv address > * { display: flex; align-items: center; gap: 1mm; white-space: nowrap; }
+.cv address svg { width: 1.1em; height: 1.1em; color: var(--blue); }
 .cv a { text-decoration: none; color: var(--blue); }
-.cv address a { color: inherit; }
+.cv address a:not(.cv-website) { color: inherit; }
 .cv h2 {
   display: flex; align-items: center; gap: 3mm;
   color: var(--blue); font-size: 10pt; line-height: 1.25;

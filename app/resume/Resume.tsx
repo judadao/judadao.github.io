@@ -1,3 +1,4 @@
+import { Globe, Mail, MapPin, Phone } from 'lucide-react';
 import ResumeProjects from './ResumeProjects';
 import { buildTools, platforms, protocols } from '../technologies';
 import './resume.css';
@@ -55,10 +56,14 @@ export default function Resume({ lang }: { lang: 'en' | 'zh-Hant' }) {
             <h1>{t('朱達道', 'Harry Ju')} <span>{t('Harry Ju', '(Ju Ta Tao)')}</span></h1>
             <p className="cv-role">{t('嵌入式軟體工程師', 'Embedded Software Engineer')}</p>
             <address>
-              <span>{t('台灣', 'Taiwan')}</span>
-              <a href="mailto:harryju3@gmail.com">harryju3@gmail.com</a>
-              <a href="tel:+886988633765">+886 988 633 765</a>
-              <a href={portfolio + (en ? '?lang=en' : '?lang=zh')}>judadao.github.io</a>
+              <span><MapPin aria-hidden="true" />{t('台灣', 'Taiwan')}</span>
+              <a href="mailto:harryju3@gmail.com"><Mail aria-hidden="true" />harryju3@gmail.com</a>
+              <a href="tel:+886988633765"><Phone aria-hidden="true" />+886 988 633 765</a>
+              <a className="cv-website" href={portfolio + (en ? '?lang=en' : '?lang=zh')}>
+                <Globe aria-hidden="true" />
+                <strong>{t('個人網站', 'Personal Website')}</strong>
+                judadao.github.io
+              </a>
             </address>
           </div>
           <img src="/assets/resume-profile.jpg" width="112" height="112" alt="Harry Ju" />
