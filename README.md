@@ -37,6 +37,8 @@ The town uses layers exported from the author's Ember Souls Godot project. The s
 
 ## Deployment updates
 
+Keep `public/sw.js` at the root of the export. Older versions of the site installed a Vite PWA service worker that can still serve a cached homepage without the update script. When the browser checks the original worker URL, its replacement unregisters itself, removes the old Workbox precache for that scope and reloads controlled homepage tabs. The current site does not register a worker for new visitors.
+
 Each production export writes the same build timestamp into the page and `/version.json`. The standalone `/site-update.js` checks the timestamp when a page opens, returns to the foreground, comes back from browser history, or reconnects. It also checks once a minute while the page is visible. An active video, text input or résumé download prompt defers the update.
 
 When the remote build is newer, the browser replaces the current page using a temporary `__build` query parameter to bypass the cached document. It removes the parameter once that build loads. Existing query parameters, section links and cookies stay intact.

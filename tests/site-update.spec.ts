@@ -1,6 +1,76 @@
 import { expect, test } from '@playwright/test';
+import { once } from 'node:events';
+import { createServer } from 'node:http';
 
 const versionRequest = /\/version\.json\?t=\d+$/;
+
+test('the old offline homepage recovers without running the new site scripts', async ({
+  page,
+  request,
+}) => {
+  const replacement = await request.get('/sw.js');
+  expect(replacement.ok()).toBe(true);
+  expect(replacement.headers()['content-type']).toContain('javascript');
+
+  // Serve both generations at the same URL so Chromium performs a real worker update.
+  let worker = `
+    self.addEventListener('fetch', event => {
+      if (new URL(event.request.url).pathname === '/') {
+        event.respondWith(caches.match('/index.html'));
+      }
+    });
+  `;
+  const server = createServer((req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    if (req.url === '/sw.js') {
+      res.writeHead(200, { 'Content-Type': 'application/javascript' }).end(worker);
+    } else {
+      res.writeHead(200, { 'Content-Type': 'text/html' }).end('Preview CV');
+    }
+  });
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  try {
+    const address = server.address();
+    if (!address || typeof address === 'string') throw new Error('Missing test server port');
+    const origin = `http://127.0.0.1:${address.port}`;
+    const url = origin + '/?lang=en#projects';
+    await page.goto(url);
+    await page.evaluate(async () => {
+      localStorage.setItem('portfolio-language', 'en');
+      document.cookie = 'language=en';
+      const cache = await caches.open('workbox-precache-v2-' + location.origin + '/');
+      await cache.put('/index.html', new Response('View Resume', {
+        headers: { 'Content-Type': 'text/html' },
+      }));
+      await caches.open('workbox-precache-v2-' + location.origin + '/other/');
+      await navigator.serviceWorker.register('/sw.js');
+      await navigator.serviceWorker.ready;
+    });
+    await page.reload();
+    await expect(page.getByText('View Resume')).toBeVisible();
+
+    worker = await replacement.text();
+    await page.reload();
+    await expect(page.getByText('Preview CV')).toBeVisible({ timeout: 10_000 });
+    await expect(page).toHaveURL(url);
+    await page.reload();
+    await expect(page.getByText('Preview CV')).toBeVisible();
+    expect(await page.evaluate(async () => ({
+      registrations: (await navigator.serviceWorker.getRegistrations()).length,
+      caches: await caches.keys(),
+      language: localStorage.getItem('portfolio-language'),
+      cookie: document.cookie,
+    }))).toEqual({
+      registrations: 0,
+      caches: ['workbox-precache-v2-' + origin + '/other/'],
+      language: 'en',
+      cookie: 'language=en',
+    });
+  } finally {
+    server.close();
+  }
+});
 
 test('an old HTML document can update without React, preserving the current room and cookies', async ({
   page,
