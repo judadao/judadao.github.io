@@ -117,7 +117,7 @@ test('print resume route renders the PDF source layout', async ({ page }) => {
     const contacts = experience.locator('address');
     await expect(contacts.locator('svg[aria-hidden="true"]')).toHaveCount(4);
     const website = contacts.getByRole('link', {
-      name: route === '/resume' ? /Personal Website/ : /個人網站/,
+      name: route === '/resume' ? /^Website/ : /^網站/,
     });
     await expect(website).toContainText('judadao.github.io');
     await expect(website).toHaveAttribute('href', 'https://judadao.github.io/?lang=' + (route === '/resume' ? 'en' : 'zh'));

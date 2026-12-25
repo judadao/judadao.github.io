@@ -61,12 +61,12 @@ export default function Resume({ lang }: { lang: 'en' | 'zh-Hant' }) {
               <a href="tel:+886988633765"><Phone aria-hidden="true" />+886 988 633 765</a>
               <a className="cv-website" href={portfolio + (en ? '?lang=en' : '?lang=zh')}>
                 <Globe aria-hidden="true" />
-                <strong>{t('個人網站', 'Personal Website')}</strong>
+                <strong>{t('網站', 'Website')}</strong>
                 judadao.github.io
               </a>
             </address>
           </div>
-          <img src="/assets/resume-profile.jpg" width="112" height="112" alt="Harry Ju" />
+          <img src="/assets/resume-profile.jpg" width="128" height="128" alt="Harry Ju" />
         </header>
         <section>
           <h2>{t('技術專長', 'Technical skills')}</h2>
